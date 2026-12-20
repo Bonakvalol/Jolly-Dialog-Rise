@@ -1,0 +1,35 @@
+I (1561) Jolly: USER_LED GPIO21 boot test complete
+I (1741) Jolly: GPIO3 neutral PWM duty=1228
+I (1921) Jolly: GPIO6 neutral PWM duty=1228
+I (2101) Jolly: GPIO4 neutral PWM duty=1228
+I (2281) Jolly: GPIO5 neutral PWM duty=1228
+I (2281) Jolly: Neutral hold 90 deg | PWM 50 Hz
+I (2651) Jolly: USER_LED GPIO21 ON
+I (2651) Jolly: Ready | Hi Jolly -> commands -> Bye Jolly
+I (2661) Jolly: BENCH READY
+I (2831) Jolly: SKIP id=8 inactive or invalid
+I (3061) Jolly: LISTEN | Hi Jolly | say Bye Jolly to finish
+I (9141) Jolly: TIMEOUT | still listening
+I (9221) Jolly: IDLE | Bye Jolly | waiting for Hi Jolly
+I (9421) Jolly: SKIP id=0 inactive or invalid
+I (9641) Jolly: LISTEN | Hi Jolly | say Bye Jolly to finish
+I (9861) Jolly: START id=0 Good boy
+I (10091) Jolly: SKIP id=1 busy or motors off
+I (11871) Jolly: DONE id=0 Good boy neutral=OK
+I (13091) Jolly: START id=1 Sit down
+I (18911) Jolly: DONE id=1 Sit down neutral=OK
+I (19161) Jolly: TIMEOUT | still listening
+I (20031) Jolly: START id=2 Lie down
+I (25801) Jolly: DONE id=2 Lie down neutral=OK
+I (26101) Jolly: TIMEOUT | still listening
+I (26981) Jolly: START id=3 Stretch
+I (32971) Jolly: DONE id=3 Stretch neutral=OK
+I (33031) Jolly: TIMEOUT | still listening
+I (34151) Jolly: START id=4 Come here
+I (40201) Jolly: TIMEOUT | still listening
+I (46121) Jolly: DONE id=4 Come here neutral=OK
+I (46291) Jolly: TIMEOUT | still listening
+I (47241) Jolly: START id=5 Dance
+I (47471) Jolly: IDLE | Bye Jolly | waiting for Hi Jolly
+I (66081) Jolly: DONE id=5 Dance neutral=OK
+I (67211) Jolly: SKIP id=2 inactive or invalid

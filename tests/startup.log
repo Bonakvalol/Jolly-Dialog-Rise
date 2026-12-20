@@ -1,0 +1,18 @@
+I (584) app_init: ELF file SHA256:  de4086a4f...
+I (1561) Jolly: USER_LED GPIO21 boot test complete
+I (1741) Jolly: GPIO3 neutral PWM duty=1228
+I (1921) Jolly: GPIO6 neutral PWM duty=1228
+I (2101) Jolly: GPIO4 neutral PWM duty=1228
+I (2281) Jolly: GPIO5 neutral PWM duty=1228
+I (2281) Jolly: Neutral hold 90 deg | PWM 50 Hz
+I (2571) MN_COMMAND: Command ID0, phrase ID0: GwD Bu
+I (2581) MN_COMMAND: Command ID1, phrase ID1: SgT DtN
+I (2581) MN_COMMAND: Command ID2, phrase ID2: Li DtN
+I (2581) MN_COMMAND: Command ID3, phrase ID3: STRfp
+I (2591) MN_COMMAND: Command ID4, phrase ID4: KcM hmR
+I (2591) MN_COMMAND: Command ID5, phrase ID5: DaNS
+I (2601) MN_COMMAND: Command ID6, phrase ID6: Bi qnLm
+I (2601) MN_COMMAND: Command ID6, phrase ID7: Bi qbLm
+I (2651) Jolly: USER_LED GPIO21 ON
+I (2651) Jolly: Sit profile 115 | staged rise | settle 1000 ms
+I (2661) Jolly: Ready | Hi Jolly -> commands -> Bye Jolly
