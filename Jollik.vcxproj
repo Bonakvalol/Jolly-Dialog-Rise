@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="ESP32-S3|x64">
+      <Configuration>ESP32-S3</Configuration><Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{D16F93F0-A355-4086-9B9E-8D9A00A2E1B9}</ProjectGuid><Keyword>MakeFileProj</Keyword>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Makefile</ConfigurationType><PlatformToolset>v143</PlatformToolset>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup>
+    <OutDir>D:\workspace\JollyVS\out\</OutDir>
+    <IntDir>D:\workspace\JollyVS\ide\</IntDir>
+    <NMakeBuildCommandLine>"C:\Espressif\tools\python\v5.5.7\venv\Scripts\python.exe" -X utf8 "$(ProjectDir)Jollik.py" build</NMakeBuildCommandLine>
+    <NMakeReBuildCommandLine>"C:\Espressif\tools\python\v5.5.7\venv\Scripts\python.exe" -X utf8 "$(ProjectDir)Jollik.py" build</NMakeReBuildCommandLine>
+    <NMakeCleanCommandLine>"C:\Espressif\tools\python\v5.5.7\venv\Scripts\python.exe" -X utf8 "$(ProjectDir)Jollik.py" clean</NMakeCleanCommandLine>
+    <NMakeOutput>$(OutDir)speech_commands_recognition.bin</NMakeOutput>
+    <NMakeIncludeSearchPath>$(ProjectDir)source\main;D:\workspace\JollyVS\out\config;$(ProjectDir)source\main\include;D:\.espressif\v5.5.7\esp-idf\components\newlib\platform_include;D:\.espressif\v5.5.7\esp-idf\components\freertos\config\include;D:\.espressif\v5.5.7\esp-idf\components\freertos\config\include\freertos;D:\.espressif\v5.5.7\esp-idf\components\freertos\config\xtensa\include;D:\.espressif\v5.5.7\esp-idf\components\freertos\FreeRTOS-Kernel\include;D:\.espressif\v5.5.7\esp-idf\components\freertos\FreeRTOS-Kernel\portable\xtensa\include;D:\.espressif\v5.5.7\esp-idf\components\freertos\FreeRTOS-Kernel\portable\xtensa\include\freertos;D:\.espressif\v5.5.7\esp-idf\components\freertos\esp_additions\include;D:\.espressif\v5.5.7\esp-idf\components\esp_hw_support\include;D:\.espressif\v5.5.7\esp-idf\components\esp_hw_support\include\soc;D:\.espressif\v5.5.7\esp-idf\components\esp_hw_support\include\soc\esp32s3;D:\.espressif\v5.5.7\esp-idf\components\esp_hw_support\dma\include;D:\.espressif\v5.5.7\esp-idf\components\esp_hw_support\ldo\include;D:\.espressif\v5.5.7\esp-idf\components\esp_hw_support\debug_probe\include;D:\.espressif\v5.5.7\esp-idf\components\esp_hw_support\mspi_timing_tuning\include;D:\.espressif\v5.5.7\esp-idf\components\esp_hw_support\mspi_timing_tuning\tuning_scheme_impl\include;D:\.espressif\v5.5.7\esp-idf\components\esp_hw_support\power_supply\include;D:\.espressif\v5.5.7\esp-idf\components\esp_hw_support\port\esp32s3\.;D:\.espressif\v5.5.7\esp-idf\components\esp_hw_support\port\esp32s3\include;D:\.espressif\v5.5.7\esp-idf\components\esp_hw_support\mspi_timing_tuning\port\esp32s3\.;D:\.espressif\v5.5.7\esp-idf\components\esp_hw_support\mspi_timing_tuning\port\esp32s3\include;D:\.espressif\v5.5.7\esp-idf\components\heap\include;D:\.espressif\v5.5.7\esp-idf\components\heap\tlsf;D:\.espressif\v5.5.7\esp-idf\components\log\include;D:\.espressif\v5.5.7\esp-idf\components\soc\include;D:\.espressif\v5.5.7\esp-idf\components\soc\esp32s3;D:\.espressif\v5.5.7\esp-idf\components\soc\esp32s3\include;D:\.espressif\v5.5.7\esp-idf\components\soc\esp32s3\register;D:\.espressif\v5.5.7\esp-idf\components\hal\platform_port\include;D:\.espressif\v5.5.7\esp-idf\components\hal\esp32s3\include;D:\.espressif\v5.5.7\esp-idf\components\hal\include;D:\.espressif\v5.5.7\esp-idf\components\esp_rom\include;D:\.espressif\v5.5.7\esp-idf\components\esp_rom\esp32s3\include;D:\.espressif\v5.5.7\esp-idf\components\esp_rom\esp32s3\include\esp32s3;D:\.espressif\v5.5.7\esp-idf\components\esp_rom\esp32s3;D:\.espressif\v5.5.7\esp-idf\components\esp_common\include;D:\.espressif\v5.5.7\esp-idf\components\esp_system\include;D:\.espressif\v5.5.7\esp-idf\components\esp_system\port\soc;D:\.espressif\v5.5.7\esp-idf\components\esp_system\port\include\private;D:\.espressif\v5.5.7\esp-idf\components\xtensa\esp32s3\include;D:\.espressif\v5.5.7\esp-idf\components\xtensa\include;D:\.espressif\v5.5.7\esp-idf\components\xtensa\deprecated_include;D:\.espressif\v5.5.7\esp-idf\components\lwip\include;D:\.espressif\v5.5.7\esp-idf\components\lwip\include\apps;D:\.espressif\v5.5.7\esp-idf\components\lwip\include\apps\sntp;D:\.espressif\v5.5.7\esp-idf\components\lwip\lwip\src\include;D:\.espressif\v5.5.7\esp-idf\components\lwip\port\include;D:\.espressif\v5.5.7\esp-idf\components\lwip\port\freertos\include;D:\.espressif\v5.5.7\esp-idf\components\lwip\port\esp32xx\include;D:\.espressif\v5.5.7\esp-idf\components\lwip\port\esp32xx\include\arch;D:\.espressif\v5.5.7\esp-idf\components\lwip\port\esp32xx\include\sys;$(ProjectDir)source\components\hardware_driver\include;$(ProjectDir)source\components\hardware_driver\boards\include;D:\.espressif\v5.5.7\esp-idf\components\driver\deprecated;D:\.espressif\v5.5.7\esp-idf\components\driver\i2c\include;D:\.espressif\v5.5.7\esp-idf\components\driver\touch_sensor\include;D:\.espressif\v5.5.7\esp-idf\components\driver\twai\include;D:\.espressif\v5.5.7\esp-idf\components\driver\touch_sensor\esp32s3\include;D:\.espressif\v5.5.7\esp-idf\components\esp_pm\include;D:\.espressif\v5.5.7\esp-idf\components\esp_ringbuf\include;D:\.espressif\v5.5.7\esp-idf\components\esp_driver_gpio\include;D:\.espressif\v5.5.7\esp-idf\components\esp_driver_pcnt\include;D:\.espressif\v5.5.7\esp-idf\components\esp_driver_gptimer\include;D:\.espressif\v5.5.7\esp-idf\components\esp_driver_spi\include;D:\.espressif\v5.5.7\esp-idf\components\esp_driver_mcpwm\include;D:\.espressif\v5.5.7\esp-idf\components\esp_driver_ana_cmpr\include;D:\.espressif\v5.5.7\esp-idf\components\esp_driver_i2s\include;D:\.espressif\v5.5.7\esp-idf\components\esp_driver_sdmmc\include;D:\.espressif\v5.5.7\esp-idf\components\sdmmc\include;D:\.espressif\v5.5.7\esp-idf\components\esp_driver_sdspi\include;D:\.espressif\v5.5.7\esp-idf\components\esp_driver_sdio\include;D:\.espressif\v5.5.7\esp-idf\components\esp_driver_dac\include;D:\.espressif\v5.5.7\esp-idf\components\esp_driver_rmt\include;D:\.espressif\v5.5.7\esp-idf\components\esp_driver_tsens\include;D:\.espressif\v5.5.7\esp-idf\components\esp_driver_sdm\include;D:\.espressif\v5.5.7\esp-idf\components\esp_driver_i2c\include;D:\.espressif\v5.5.7\esp-idf\components\esp_driver_uart\include;D:\.espressif\v5.5.7\esp-idf\components\vfs\include;D:\.espressif\v5.5.7\esp-idf\components\esp_driver_ledc\include;D:\.espressif\v5.5.7\esp-idf\components\esp_driver_parlio\include;D:\.espressif\v5.5.7\esp-idf\components\esp_driver_usb_serial_jtag\include;D:\.espressif\v5.5.7\esp-idf\components\esp_driver_twai\include;D:\.espressif\v5.5.7\esp-idf\components\fatfs\diskio;D:\.espressif\v5.5.7\esp-idf\components\fatfs\src;D:\.espressif\v5.5.7\esp-idf\components\fatfs\vfs;D:\.espressif\v5.5.7\esp-idf\components\wear_levelling\include;D:\.espressif\v5.5.7\esp-idf\components\esp_partition\include;D:\.espressif\v5.5.7\esp-idf\components\spiffs\include;D:\workspace\JollyVS\managed_components\espressif__esp-sr\esp-tts\esp_tts_chinese\include;D:\workspace\JollyVS\managed_components\espressif__esp-sr\include\esp32s3;D:\workspace\JollyVS\managed_components\espressif__esp-sr\src\include;D:\.espressif\v5.5.7\esp-idf\components\json\cJSON;D:\workspace\JollyVS\managed_components\espressif__led_strip\include;D:\workspace\JollyVS\managed_components\espressif__led_strip\interface;$(NMakeIncludeSearchPath)</NMakeIncludeSearchPath>
+    <NMakeForcedIncludes>D:\workspace\JollyVS\out\config\sdkconfig.h</NMakeForcedIncludes>
+    <NMakePreprocessorDefinitions>ESP_PLATFORM;CONFIG_IDF_TARGET_ESP32S3=1;__XTENSA__;SOC_MMU_PAGE_SIZE=CONFIG_MMU_PAGE_SIZE;SOC_XTAL_FREQ_MHZ=CONFIG_XTAL_FREQ;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
+    <LocalDebuggerCommand>C:\Espressif\tools\python\v5.5.7\venv\Scripts\python.exe</LocalDebuggerCommand>
+    <LocalDebuggerCommandArguments>-X utf8 "$(ProjectDir)Jollik.py" run</LocalDebuggerCommandArguments>
+    <LocalDebuggerWorkingDirectory>$(ProjectDir)</LocalDebuggerWorkingDirectory>
+    <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
+    <DisableFastUpToDateCheck>true</DisableFastUpToDateCheck>
+  </PropertyGroup>
+  <ItemGroup>
+    <ClCompile Include="source\main\servo.c" />
+    <ClInclude Include="source\main\servo.h" />
+    <ClCompile Include="source\main\main.c" />
+    <ClCompile Include="source\main\speech_commands_action.c" />
+    <ClInclude Include="source\main\include\speech_commands_action.h" />
+    <None Include="README.md" />
+    <None Include="source\main\CMakeLists.txt" />
+    <None Include="source\partitions.csv" />
+    <None Include="source\sdkconfig" />
+    <None Include="Jollik.py" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

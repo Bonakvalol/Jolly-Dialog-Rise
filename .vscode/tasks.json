@@ -1,0 +1,92 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Джолик — Собрать",
+            "type": "process",
+            "command": "C:\\Espressif\\tools\\python\\v5.5.7\\venv\\Scripts\\python.exe",
+            "args": [
+                "-X",
+                "utf8",
+                "${workspaceFolder}\\Jollik.py",
+                "build"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared",
+                "focus": true,
+                "clear": true
+            },
+            "problemMatcher": [],
+            "group": "build"
+        },
+        {
+            "label": "Джолик — Собрать и прошить",
+            "type": "process",
+            "command": "C:\\Espressif\\tools\\python\\v5.5.7\\venv\\Scripts\\python.exe",
+            "args": [
+                "-X",
+                "utf8",
+                "${workspaceFolder}\\Jollik.py",
+                "flash"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared",
+                "focus": true,
+                "clear": true
+            },
+            "problemMatcher": [],
+            "group": "build"
+        },
+        {
+            "label": "Джолик — Проверить сборку и порт без записи",
+            "type": "process",
+            "command": "C:\\Espressif\\tools\\python\\v5.5.7\\venv\\Scripts\\python.exe",
+            "args": [
+                "-X",
+                "utf8",
+                "${workspaceFolder}\\Jollik.py",
+                "check"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared",
+                "focus": true,
+                "clear": true
+            },
+            "problemMatcher": [],
+            "group": "build"
+        },
+        {
+            "label": "Джолик — Журнал команд",
+            "type": "process",
+            "command": "C:\\Espressif\\tools\\python\\v5.5.7\\venv\\Scripts\\python.exe",
+            "args": [
+                "-X",
+                "utf8",
+                "${workspaceFolder}\\Jollik.py",
+                "monitor"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared",
+                "focus": true,
+                "clear": true
+            },
+            "problemMatcher": []
+        }
+    ]
+}

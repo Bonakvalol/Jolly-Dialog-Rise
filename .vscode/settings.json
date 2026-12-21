@@ -1,3 +1,6 @@
 {
-    "cmake.sourceDirectory": "C:/Users/User/Desktop/Jolly-Dialog-Rise/source"
+    "cmake.sourceDirectory": "C:/Users/User/Desktop/Jolly-Dialog-Rise/source",
+    "cmake.configureOnOpen": false,
+    "cmake.automaticReconfigure": false,
+    "task.saveBeforeRun": "always"
 }

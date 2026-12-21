@@ -15,10 +15,12 @@ static legs_t cur = {90, 90, 90, 90};
 // Internal helpers
 // ---------------------------------------------------------------------------
 
-static int limit_angle(int degrees)
+_Static_assert(FLOOR_FOLD > 45 && FLOOR_FOLD <= 60, "Floor range");
+
+static int bounded(int degrees, int span)
 {
-    if (degrees < 45) return 45;
-    if (degrees > 135) return 135;
+    if (degrees < 90 - span) return 90 - span;
+    if (degrees > 90 + span) return 90 + span;
     return degrees;
 }
 
@@ -28,59 +30,58 @@ static uint32_t angle_to_duty(int degrees)
     return (uint32_t)((pulse_us * 16383) / 20000);
 }
 
-static void set_fl(int deg)
+static void write_angle(ledc_channel_t channel, int degrees, int span)
 {
-    cur.fl = deg;
-    servo_set_angle(SERVO_FL_CH, deg);
-}
-static void set_fr(int deg)
-{
-    cur.fr = deg;
-    servo_set_angle(SERVO_FR_CH, 180 - deg);
-}
-static void set_bl(int deg)
-{
-    cur.bl = deg;
-    servo_set_angle(SERVO_BL_CH, 180 - deg);
-}
-static void set_br(int deg)
-{
-    cur.br = deg;
-    servo_set_angle(SERVO_BR_CH, deg);
+    int angle = bounded(degrees, span);
+    ESP_ERROR_CHECK(ledc_set_duty(LEDC_LOW_SPEED_MODE, channel, angle_to_duty(angle)));
+    ESP_ERROR_CHECK(ledc_update_duty(LEDC_LOW_SPEED_MODE, channel));
 }
 
 static void delay_ms(int ms) { vTaskDelay(pdMS_TO_TICKS(ms)); }
 
-// ---------------------------------------------------------------------------
-// ease_to — reads cur automatically as starting point
-// ---------------------------------------------------------------------------
-static void ease_to(legs_t to, int duration_ms)
+// One target per 50 Hz PWM frame. Smoothstep has a maximum slope of 1.5.
+static void interpolate(legs_t to, int duration_ms, int span)
 {
-    to = (legs_t){limit_angle(to.fl), limit_angle(to.fr), limit_angle(to.bl), limit_angle(to.br)};
+    to = (legs_t){bounded(to.fl, span), bounded(to.fr, span), bounded(to.bl, span), bounded(to.br, span)};
     legs_t from = cur;
-    int steps = duration_ms / 20;
-    if (steps < 1) steps = 1;
-    TickType_t tick = xTaskGetTickCount();
-    TickType_t total = pdMS_TO_TICKS(duration_ms);
-    for (int i = 1; i <= steps; i++)
-    {
+    int steps = (duration_ms + 19) / 20;
+    const int delta[4] = {to.fl-from.fl, to.fr-from.fr, to.bl-from.bl, to.br-from.br};
+    for (int j = 0; j < 4; ++j) {
+        int travel = delta[j] < 0 ? -delta[j] : delta[j];
+        int minimum = (travel + 1) / 2;
+        if (steps < minimum) steps = minimum;
+    }
+    for (int i = 1; i <= steps; ++i) {
         float t = (float)i / steps;
         float e = t * t * (3.0f - 2.0f * t);
-        set_fl(from.fl + (int)((to.fl - from.fl) * e));
-        set_fr(from.fr + (int)((to.fr - from.fr) * e));
-        set_bl(from.bl + (int)((to.bl - from.bl) * e));
-        set_br(from.br + (int)((to.br - from.br) * e));
-        vTaskDelayUntil(&tick, total * i / steps - total * (i - 1) / steps);
+        cur = (legs_t){from.fl + (int)(delta[0] * e), from.fr + (int)(delta[1] * e),
+                       from.bl + (int)(delta[2] * e), from.br + (int)(delta[3] * e)};
+        write_angle(SERVO_FL_CH, cur.fl, span);
+        write_angle(SERVO_FR_CH, 180 - cur.fr, span);
+        write_angle(SERVO_BL_CH, 180 - cur.bl, span);
+        write_angle(SERVO_BR_CH, cur.br, span);
+        // Never issue a burst of missed frames after a scheduler delay.
+        delay_ms(20);
     }
 }
 
-// Safe reset — always called before every animation
+static void ease_to(legs_t to, int ms)
+{
+    interpolate(to, ms, 45);
+}
+
+// Only lie down and swim use the additional range, including their return.
+static void floor_to(legs_t to, int ms)
+{
+    interpolate(to, ms, FLOOR_FOLD);
+}
+
 // Start from the last commanded angles.
 static void reset_to_neutral(void)
 {
     legs_t neutral = {90, 90, 90, 90};
     ease_to(neutral, 500);
-    delay_ms(150);
+    delay_ms(160);
 }
 
 // ---------------------------------------------------------------------------
@@ -117,9 +118,7 @@ void servo_init(void)
 
 void servo_set_angle(ledc_channel_t channel, int degrees)
 {
-    degrees = limit_angle(degrees);
-    ESP_ERROR_CHECK(ledc_set_duty(LEDC_LOW_SPEED_MODE, channel, angle_to_duty(degrees)));
-    ESP_ERROR_CHECK(ledc_update_duty(LEDC_LOW_SPEED_MODE, channel));
+    write_angle(channel, degrees, 45);
 }
 
 void servo_all_neutral(void)
@@ -138,29 +137,16 @@ void servo_all_neutral(void)
 }
 
 // ---------------------------------------------------------------------------
-// Animations — each starts with reset_to_neutral() for safe transitions
-// Edit legs_t structs to tune angles: {FL, FR, BL, BR}, 90 = straight down
-// lower = forward sweep, higher = backward sweep
+// Angles in order FL, FR, BL, BR. Mirroring is handled by set_fr and set_bl.
 // ---------------------------------------------------------------------------
 
 void anim_good_boy(void)
 {
-    reset_to_neutral();
-
-    // Wag: BL+BR alternate phase, amplitude builds then decays
-    int wag_angles[] = {75, 105, 70, 110, 75, 105, 82, 98, 90};
-    int wag_times[] = {120, 120, 110, 110, 100, 100, 90, 90, 80};
-    int n = sizeof(wag_angles) / sizeof(wag_angles[0]);
-
-    for (int i = 0; i < n; i++)
-    {
-        set_bl(wag_angles[i]);
-        set_br(180 - wag_angles[i]);
-        delay_ms(wag_times[i]);
+    const int wag[] = {-8, 10, -12, 12, -10, 8, -5, 5, 0};
+    for (int i = 0; i < (int)(sizeof(wag) / sizeof(wag[0])); ++i) {
+        ease_to((legs_t){90, 90, 90 + wag[i], 90 - wag[i]}, 180);
     }
-
-    ease_to((legs_t){90, 90, 90, 90}, 300);
-    delay_ms(100);
+    delay_ms(360);
 }
 
 bool servo_neutral_pwm(void)
@@ -173,99 +159,222 @@ bool servo_neutral_pwm(void)
     return true;
 }
 
+enum { SIT_FRONT = 118 };
+_Static_assert(SIT_REAR_DEG > 115 && SIT_REAR_DEG <= 135, "Seat range");
+static const legs_t seated = {SIT_FRONT, SIT_FRONT, SIT_REAR_DEG, SIT_REAR_DEG};
+
+static void sit_start(void)
+{
+    // Bend the front supports before the hind legs fold.
+    ease_to((legs_t){104, 104, 90, 90}, 700);
+    ease_to((legs_t){SIT_FRONT, SIT_FRONT, 115, 115}, 1320);
+    ease_to(seated, 1420);
+    ESP_LOGI("Jolly", "SIT | front %d rear %d", SIT_FRONT, SIT_REAR_DEG);
+    delay_ms(400);
+}
+
+static void sit_finish(void)
+{
+    // Level the body on four bent legs, then lift both ends together.
+    ESP_LOGI("Jolly", "RISE | level before lifting");
+    ease_to((legs_t){132, 132, SIT_REAR_DEG, SIT_REAR_DEG}, 880);
+    delay_ms(240);
+    ease_to((legs_t){128, 128, 128, 128}, 620);
+    delay_ms(200);
+    ease_to((legs_t){90, 90, 90, 90}, 2360);
+    delay_ms(1000);
+}
+
 void anim_sit_down(void)
 {
-    reset_to_neutral();
-    ease_to((legs_t){82, 82, 90, 90}, 400);
-    ease_to((legs_t){86, 86, 105, 105}, 600);
-    ease_to((legs_t){90, 90, 115, 115}, 500);
-    ESP_LOGI("Jolly", "SIT | rear 115 deg");
-    delay_ms(2000);
+    sit_start();
+    delay_ms(1600);
+    sit_finish();
+}
 
-    ESP_LOGI("Jolly", "RISE | staged return");
-    ease_to((legs_t){82, 82, 115, 115}, 400);
-    ease_to((legs_t){82, 82, 103, 103}, 600);
-    ease_to((legs_t){85, 85, 90, 90}, 650);
-    ease_to((legs_t){90, 90, 90, 90}, 450);
+void anim_wave(void)
+{
+    sit_start();
+    ease_to((legs_t){132, SIT_FRONT, SIT_REAR_DEG, SIT_REAR_DEG}, 740);
+    delay_ms(1060);
+    ease_to(seated, 860);
+    delay_ms(500);
+    sit_finish();
+}
+
+void anim_scratch(void)
+{
+    enum { LOW = 146, HIGH = 160, SPAN = HIGH - 90 };
+    _Static_assert(LOW > SIT_REAR_DEG && LOW < HIGH && HIGH <= 160, "Scratch range");
+    sit_start();
+    interpolate((legs_t){SIT_FRONT, SIT_FRONT, SIT_REAR_DEG, HIGH}, 820, SPAN);
+    delay_ms(200);
+    for (int i = 0; i < 5; ++i) {
+        interpolate((legs_t){SIT_FRONT, SIT_FRONT, SIT_REAR_DEG, LOW}, 240, SPAN);
+        interpolate((legs_t){SIT_FRONT, SIT_FRONT, SIT_REAR_DEG, HIGH}, 240, SPAN);
+    }
+    interpolate(seated, 840, SPAN);
+    delay_ms(500);
+    sit_finish();
+}
+
+static void settle(void)
+{
+    ease_to((legs_t){90, 90, 90, 90}, 500);
+    delay_ms(360);
+}
+
+static const legs_t lying = {132, 132, 48, 48};
+
+static void lie_flat(void)
+{
+    ease_to((legs_t){105, 105, 75, 75}, 560);
+    ease_to(lying, 880);
+}
+
+static void rise_from_floor(void)
+{
+    ease_to((legs_t){112, 112, 68, 68}, 840);
+    ease_to((legs_t){98, 98, 82, 82}, 640);
+    settle();
+}
+
+void anim_hello(void)
+{
+    ease_to((legs_t){90, 82, 96, 96}, 300);
+    ease_to((legs_t){56, 82, 96, 96}, 440);
+    for (int i = 0; i < 2; i++) {
+        ease_to((legs_t){74, 82, 96, 96}, 200);
+        ease_to((legs_t){56, 82, 96, 96}, 200);
+    }
+    settle();
+}
+
+void anim_show_scratch(void)
+{
+    ease_to((legs_t){83, 83, 95, 98}, 450);
+    ease_to((legs_t){83, 83, 95, 120}, 440);
+    for (int i = 0; i < 4; i++) {
+        ease_to((legs_t){83, 83, 95, 103}, 220);
+        ease_to((legs_t){83, 83, 95, 123}, 220);
+    }
+    ease_to((legs_t){85, 85, 95, 105}, 400);
+    settle();
+}
+
+// Angles are measured from standing, positive towards the tail.
+// Electrical mirroring is already done by set_fr() and set_bl().
+enum { SWIM_FOLD = 45, FLUTTER = 15, REAR_SIGN = -1 };
+_Static_assert(SWIM_FOLD <= 45 && SWIM_FOLD > FLUTTER, "Swim range");
+
+static legs_t swim_pose(int left_diagonal, int right_diagonal)
+{
+    return (legs_t){
+        90 - left_diagonal, 90 - right_diagonal,
+        90 + REAR_SIGN * right_diagonal, 90 + REAR_SIGN * left_diagonal
+    };
+}
+
+static void swim_lower(void)
+{
+    ease_to(swim_pose(24, 24), 920);
+    ease_to(swim_pose(SWIM_FOLD, SWIM_FOLD), 1000);
+}
+
+static void swim_rise(void)
+{
+    ease_to(swim_pose(24, 24), 1140);
+    ease_to(swim_pose(8, 8), 800);
+    settle();
+}
+
+void anim_cute(void)
+{
+    ESP_LOGI("Jolly", "CUTE | fold=%d rear=%d kick=%d", SWIM_FOLD, REAR_SIGN, FLUTTER);
+    const int rest = SWIM_FOLD;
+    const int kick = rest - FLUTTER;
+    swim_lower();
+    delay_ms(400);
+    for (int i = 0; i < 6; ++i) {
+        ease_to(swim_pose(kick, rest), 180);
+        ease_to(swim_pose(rest, rest), 180);
+        ease_to(swim_pose(rest, kick), 180);
+        ease_to(swim_pose(rest, rest), 180);
+    }
+    delay_ms(300);
+    swim_rise();
+}
+
+void anim_swim(void)
+{
+    enum { DEEP = 80, TOP = 90 - DEEP, BOTTOM = TOP + 16 };
+    _Static_assert(DEEP <= 80 && BOTTOM < 90 - SWIM_FOLD, "Deep swim range");
+    const legs_t low = {TOP, TOP, TOP, TOP};
+    const legs_t front = {TOP, TOP, BOTTOM, BOTTOM};
+    const legs_t rear = {BOTTOM, BOTTOM, TOP, TOP};
+    ESP_LOGI("Jolly", "SWIM | fold=%d | front/rear pairs", DEEP);
+    swim_lower();
+    interpolate(low, 1700, DEEP);
+    delay_ms(400);
+    for (int i = 0; i < 6; ++i) {
+        interpolate(front, 340, DEEP);
+        interpolate(rear, 340, DEEP);
+    }
+    interpolate(low, 340, DEEP);
+    delay_ms(300);
+    interpolate(swim_pose(SWIM_FOLD, SWIM_FOLD), 1760, DEEP);
+    swim_rise();
+}
+
+void anim_bow(void)
+{
+    ESP_LOGI("Jolly", "BOW | front 135 rear 90");
+    ease_to((legs_t){135, 135, 90, 90}, 640);
     delay_ms(1000);
+    ease_to((legs_t){90, 90, 90, 90}, 920);
+    delay_ms(360);
 }
 
 void anim_lie_down(void)
 {
-    reset_to_neutral();
-
-    legs_t front = {60, 60, 90, 90};       // front sweeps forward first
-    legs_t all_down = {80, 80, 60, 60};    // rear follows
-    legs_t overshoot = {120, 120, 50, 50}; // brief overshoot
-    legs_t settled = {135, 135, 45, 45};     // flat — edit if too extreme
-
-    ease_to(front, 500);
-    delay_ms(150);
-    ease_to(all_down, 500);
-    delay_ms(100);
-    ease_to(overshoot, 200);
-    delay_ms(80);
-    ease_to(settled, 600);
-    delay_ms(300);
+    const int front = 90 + FLOOR_FOLD, rear = 90 - FLOOR_FOLD;
+    lie_flat();
+    floor_to((legs_t){front, front, rear, rear}, 1040);
     delay_ms(2000);
-    reset_to_neutral();
+    floor_to(lying, 1200);
+    rise_from_floor();
 }
 
 void anim_stretch(void)
 {
-    reset_to_neutral();
-
-    // Phase 1: front legs slowly reach forward (low angle = forward)
-    legs_t front_stretch = {135, 135, 90, 90};
-    ease_to(front_stretch, 1000); // very slow, deliberate reach
-    delay_ms(600);                // hold and feel the stretch
-
-    // Phase 2: slowly return front to neutral
+    ease_to((legs_t){130, 130, 90, 90}, 1000);
+    delay_ms(600);
     ease_to((legs_t){90, 90, 90, 90}, 800);
     delay_ms(300);
-
-    // Phase 3: transition — rear legs slowly push back (high angle = backward)
-    legs_t rear_stretch = {90, 90, 45, 45};
-    ease_to(rear_stretch, 1000); // slow rear push
-    delay_ms(600);               // hold
-
-    // Phase 4: slowly return to neutral
+    ease_to((legs_t){90, 90, 50, 50}, 1000);
+    delay_ms(600);
     ease_to((legs_t){90, 90, 90, 90}, 800);
-    delay_ms(200);
-
+    delay_ms(360);
 }
 
 void anim_walk(void)
 {
     reset_to_neutral();
 
-    // Stance: slight forward lean ready to walk
     legs_t stance = {100, 100, 80, 80};
     ease_to(stance, 600);
     delay_ms(300);
-
-    int cycles = 8;
-
-    for (int i = 0; i < cycles; i++)
-    {
-        // Phase A: front pair sweeps forward, rear pair pushes back
-        legs_t phase_a_front = {130, 130, 80, 80}; // front moves first
-        legs_t phase_a_full = {130, 130, 60, 60};  // rear follows
-        ease_to(phase_a_front, 250);
-        ease_to(phase_a_full, 250);
+    for (int i = 0; i < 8; ++i) {
+        int rear = i == 0 ? 80 : 106;
+        ease_to((legs_t){118, 118, rear, rear}, 440);
+        ease_to((legs_t){118, 118, 66, 66}, 400);
         delay_ms(80);
-
-        // Phase B: front pair pushes back, rear pair sweeps forward
-        legs_t phase_b_front = {70, 70, 60, 60};  // front moves first
-        legs_t phase_b_full = {70, 70, 110, 110}; // rear follows
-        ease_to(phase_b_front, 250);
-        ease_to(phase_b_full, 250);
+        ease_to((legs_t){74, 74, 66, 66}, 440);
+        ease_to((legs_t){74, 74, 106, 106}, 400);
         delay_ms(80);
     }
-
-    ease_to(stance, 400);
-    ease_to((legs_t){90, 90, 90, 90}, 500);
-    delay_ms(200);
+    ease_to(stance, 480);
+    settle();
 }
 
 void anim_dance(void)
@@ -288,8 +397,8 @@ void anim_dance(void)
     delay_ms(200);
 
     // --- Move 2: Forward lean — all legs sweep back, bot tips nose down ---
-    legs_t lean_forward = {120, 120, 120, 120};
-    legs_t lean_back = {60, 60, 60, 60};
+    legs_t lean_forward = {110, 110, 110, 110};
+    legs_t lean_back = {70, 70, 70, 70};
 
     ease_to(lean_forward, 600);
     delay_ms(300);
@@ -300,47 +409,46 @@ void anim_dance(void)
     ease_to(lean_back, 500);
     delay_ms(200);
     ease_to(lean_forward, 400);
-    delay_ms(150);
+    delay_ms(160);
     ease_to(lean_back, 400);
-    delay_ms(150);
+    delay_ms(160);
 
     ease_to((legs_t){90, 90, 90, 90}, 500);
     delay_ms(300);
 
-    // --- Move 3: Lie down ---
-    legs_t front = {60, 60, 90, 90};
-    legs_t all_down = {80, 80, 60, 60};
-    legs_t flat = {135, 135, 45, 45};
-
-    ease_to(front, 500);
-    delay_ms(150);
-    ease_to(all_down, 500);
-    delay_ms(100);
-    ease_to(flat, 700);
-    delay_ms(800); // dramatic hold
-
-    // --- Move 4: Floor shimmy — small leg wiggles while lying flat ---
-    // Front legs tap side to side, rear legs pulse
-    legs_t shimmy_a = {125, 135, 45, 55};
-    legs_t shimmy_b = {135, 125, 55, 45};
-
-    for (int i = 0; i < 5; i++)
-    {
-        ease_to(shimmy_a, 250);
-        delay_ms(50);
-        ease_to(shimmy_b, 250);
-        delay_ms(50);
+    lie_flat();
+    delay_ms(800);
+    for (int i = 0; i < 5; i++) {
+        ease_to((legs_t){122, 132, 48, 58}, 260);
+        delay_ms(40);
+        ease_to((legs_t){132, 122, 58, 48}, 260);
+        delay_ms(40);
     }
+    ease_to(lying, 300);
+    delay_ms(400);
+    rise_from_floor();
+}
 
-    ease_to(flat, 300);
-    delay_ms(400); // pause before getting up
+void anim_disco_step(bool right)
+{
+    if (right) {
+        ease_to((legs_t){82, 102, 80, 98}, 120);
+    } else {
+        ease_to((legs_t){102, 82, 98, 80}, 120);
+    }
+    ease_to((legs_t){90, 90, 90, 90}, 160);
+}
 
-    // --- Move 5: Get back up ---
-    ease_to(all_down, 600);
-    delay_ms(150);
-    ease_to(front, 600);
-    delay_ms(150);
-    ease_to((legs_t){90, 90, 90, 90}, 600);
-    delay_ms(300);
-
+void anim_love(void)
+{
+    const int wag[] = {-8, 10, -12, 12, -10, 8, -5, 5, 0};
+    for (int part = 0; part < 3; ++part) {
+        for (int i = 0; i < (int)(sizeof(wag) / sizeof(wag[0])); ++i) {
+            int front = part == 1 ? 0 : wag[i];
+            int back = part == 1 ? wag[i] : 0;
+            ease_to((legs_t){90 + front, 90 - front, 90 + back, 90 - back}, 160);
+        }
+        delay_ms(120);
+    }
+    delay_ms(240);
 }

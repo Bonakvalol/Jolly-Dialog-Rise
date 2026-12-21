@@ -1,18 +1,84 @@
-I (584) app_init: ELF file SHA256:  de4086a4f...
-I (1561) Jolly: USER_LED GPIO21 boot test complete
-I (1741) Jolly: GPIO3 neutral PWM duty=1228
-I (1921) Jolly: GPIO6 neutral PWM duty=1228
-I (2101) Jolly: GPIO4 neutral PWM duty=1228
-I (2281) Jolly: GPIO5 neutral PWM duty=1228
-I (2281) Jolly: Neutral hold 90 deg | PWM 50 Hz
-I (2571) MN_COMMAND: Command ID0, phrase ID0: GwD Bu
-I (2581) MN_COMMAND: Command ID1, phrase ID1: SgT DtN
-I (2581) MN_COMMAND: Command ID2, phrase ID2: Li DtN
-I (2581) MN_COMMAND: Command ID3, phrase ID3: STRfp
-I (2591) MN_COMMAND: Command ID4, phrase ID4: KcM hmR
-I (2591) MN_COMMAND: Command ID5, phrase ID5: DaNS
-I (2601) MN_COMMAND: Command ID6, phrase ID6: Bi qnLm
-I (2601) MN_COMMAND: Command ID6, phrase ID7: Bi qbLm
-I (2651) Jolly: USER_LED GPIO21 ON
-I (2651) Jolly: Sit profile 115 | staged rise | settle 1000 ms
-I (2661) Jolly: Ready | Hi Jolly -> commands -> Bye Jolly
+I (585) app_init: ELF file SHA256:  0bbf4128e...
+I (663) Jolly: Джолик | запуск
+I (1573) Jolly: USER_LED GPIO21 boot test complete
+I (1573) Jolly: Low poses | fold=56 | seat=126
+I (1583) Jolly: SHOW | 128 plans OK | 4 distinct tricks | no walk
+I (1593) Jolly: DISCO test | steady onset=1/1 | pulses=4/4
+I (1773) Jolly: GPIO3 neutral PWM duty=1228
+I (1953) Jolly: GPIO6 neutral PWM duty=1228
+I (2133) Jolly: GPIO4 neutral PWM duty=1228
+I (2313) Jolly: GPIO5 neutral PWM duty=1228
+I (2313) Jolly: Neutral hold 90 deg | PWM 50 Hz
+I (2603) Jolly: Джолик | MultiNet5 | phrases=68
+I (2613) MN_COMMAND: Command ID0, phrase ID0: GwD Bu
+I (2613) MN_COMMAND: Command ID1, phrase ID1: SgT DtN
+I (2623) MN_COMMAND: Command ID2, phrase ID2: Li DtN
+I (2623) MN_COMMAND: Command ID3, phrase ID3: STRfp
+I (2633) MN_COMMAND: Command ID4, phrase ID4: KcM hmR
+I (2633) MN_COMMAND: Command ID5, phrase ID5: DaNS
+I (2643) MN_COMMAND: Command ID6, phrase ID6: Bi qnLm
+I (2643) MN_COMMAND: Command ID6, phrase ID7: Bi qbLm
+I (2653) MN_COMMAND: Command ID7, phrase ID8: WdV
+I (2653) MN_COMMAND: Command ID8, phrase ID9: SKRap
+I (2653) MN_COMMAND: Command ID9, phrase ID10: SWgM
+I (2663) MN_COMMAND: Command ID10, phrase ID11: Bt
+I (2663) MN_COMMAND: Command ID0, phrase ID12: McLcDfTS
+I (2673) MN_COMMAND: Command ID0, phrase ID13: MnLnDfTS
+I (2673) MN_COMMAND: Command ID1, phrase ID14: SgDfT
+I (2683) MN_COMMAND: Command ID1, phrase ID15: SmDfT
+I (2683) MN_COMMAND: Command ID2, phrase ID16: LgrnT
+I (2693) MN_COMMAND: Command ID2, phrase ID17: LmrnT
+I (2693) MN_COMMAND: Command ID3, phrase ID18: PcTgNmS
+I (2703) MN_COMMAND: Command ID3, phrase ID19: PcTYcNmS
+I (2703) MN_COMMAND: Command ID4, phrase ID20: Kc MNf
+I (2713) MN_COMMAND: Command ID4, phrase ID21: Kb MNf
+I (2713) MN_COMMAND: Command ID5, phrase ID22: TnNTSoY
+I (2723) MN_COMMAND: Command ID5, phrase ID23: TcNTSoY
+I (2723) MN_COMMAND: Command ID7, phrase ID24: LnPo
+I (2733) MN_COMMAND: Command ID7, phrase ID25: PcMnsm
+I (2733) MN_COMMAND: Command ID8, phrase ID26: PcpgsmS
+I (2743) MN_COMMAND: Command ID8, phrase ID27: PcpmsmS
+I (2743) MN_COMMAND: Command ID9, phrase ID28: PLgVm
+I (2743) MN_COMMAND: Command ID9, phrase ID29: PLcVm
+I (2753) MN_COMMAND: Command ID10, phrase ID30: PcKLbN
+I (2753) MN_COMMAND: Command ID10, phrase ID31: PcKLeN
+I (2763) MN_COMMAND: Command ID6, phrase ID32: PcKn
+I (2763) MN_COMMAND: Command ID6, phrase ID33: PcKn qnLgK
+I (2773) MN_COMMAND: Command ID6, phrase ID34: PcKn qbLgK
+I (2773) MN_COMMAND: Command ID11, phrase ID35: qnLgK
+I (2783) MN_COMMAND: Command ID11, phrase ID36: qbLgK
+I (2783) MN_COMMAND: Command ID11, phrase ID37: PRgVfT qnLgK
+I (2793) MN_COMMAND: Command ID11, phrase ID38: PRgVfT qbLgK
+I (2793) MN_COMMAND: Command ID12, phrase ID39: sb TiM
+I (2803) MN_COMMAND: Command ID12, phrase ID40: sb Mm
+I (2803) MN_COMMAND: Command ID12, phrase ID41: PcKnrg sTb oMfYs
+I (2813) MN_COMMAND: Command ID12, phrase ID42: PcKcrg sTe oMfs
+I (2823) MN_COMMAND: Command ID12, phrase ID43: PcKnrg sTn oMfcs
+I (2823) MN_COMMAND: Command ID12, phrase ID44: PcKnrg sb
+I (2833) MN_COMMAND: Command ID13, phrase ID45: qnLgK PcKnrg sTb oMfYs
+I (2833) MN_COMMAND: Command ID13, phrase ID46: qbLgK PcKnrg sTn oMfcs
+I (2843) MN_COMMAND: Command ID13, phrase ID47: qnLgK PcKcrg sTe oMfs
+I (2853) MN_COMMAND: Command ID15, phrase ID48: DgSKb
+I (2853) MN_COMMAND: Command ID15, phrase ID49: DmSKb
+I (2853) MN_COMMAND: Command ID15, phrase ID50: DgSKcTfKc
+I (2863) MN_COMMAND: Command ID15, phrase ID51: DmSKnTfKn
+I (2863) MN_COMMAND: Command ID15, phrase ID52: DgSKbTfKn
+I (2873) MN_COMMAND: Command ID16, phrase ID53: i LcV Yo
+I (2873) MN_COMMAND: Command ID16, phrase ID54: LcV Yo
+I (2883) MN_COMMAND: Command ID16, phrase ID55: LYoBLYo TgBYn
+I (2893) MN_COMMAND: Command ID16, phrase ID56: LoBLo TmBn
+I (2893) MN_COMMAND: Command ID16, phrase ID57: LoBLYo TmBYn
+I (2903) MN_COMMAND: Command ID16, phrase ID58: LYoBLo TgBa
+I (2903) MN_COMMAND: Command ID17, phrase ID59: MmLmY qbLm
+I (2913) MN_COMMAND: Command ID17, phrase ID60: MmLcY qbLm
+I (2913) MN_COMMAND: Command ID17, phrase ID61: MmLm qnLm
+I (2923) MN_COMMAND: Command ID17, phrase ID62: MmLgY qnLm
+I (2923) MN_COMMAND: Command ID17, phrase ID63: KYoT qnLm
+I (2933) MN_COMMAND: Command ID17, phrase ID64: KYoT qbLm
+I (2933) MN_COMMAND: Command ID14, phrase ID65: STnP
+I (2943) MN_COMMAND: Command ID14, phrase ID66: STbP
+I (2943) MN_COMMAND: Command ID14, phrase ID67: STeP
+I (3253) Jolly: USER_LED GPIO21 ON
+I (3253) Jolly: Sit profile 126 | staged rise | settle 1000 ms
+I (3263) Jolly: Джолик | ESP32-S3 | USB Serial/JTAG
+I (3263) Jolly: Ready | Hi Jolly -> commands -> Bye Jolly

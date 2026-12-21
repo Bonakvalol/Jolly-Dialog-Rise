@@ -21,6 +21,8 @@
 
 // Neutral and movement positions (degrees)
 #define SERVO_NEUTRAL  90
+#define SIT_REAR_DEG   135
+#define FLOOR_FOLD     56
 #define SERVO_FORWARD  60   // FL, BR
 #define SERVO_BACK     120  // FL, BR  (FR, BL are inverted — see servo.c)
 
@@ -36,3 +38,14 @@ void anim_lie_down(void);
 void anim_stretch(void);
 void anim_walk(void);
 void anim_dance(void);
+void anim_wave(void);
+void anim_scratch(void);
+void anim_swim(void);
+void anim_bow(void);
+
+void anim_disco_step(bool right);
+void anim_love(void);
+
+void anim_cute(void);
+void anim_hello(void);
+void anim_show_scratch(void);

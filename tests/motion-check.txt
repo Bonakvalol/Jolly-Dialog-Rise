@@ -1,0 +1,22 @@
+Exact frame matches: bow, good boy, stretch, walk, dance, disco L/R, cute = old swim, greeting and standing scratch. LED unchanged.
+name           ms   min  max  biggest change/step (deg)
+good_boy       2120   78  102   3
+sit_down       9020   90  126   1
+lie_down       8020   34  146   1
+stretch        5460   50  130   2
+walk          17620   66  118   3
+dance         18340   48  132   3
+wave          10580   90  132   2
+scratch       10140   90  135   2
+swim          11800   34   90   2
+bow            2920   90  135   2
+love           5640   78  102   3
+disco_L         280   80  102   3
+disco_R         280   80  102   3
+cute           9740   45   90   3
+hello          2400   56   96   3
+show_scratch   3920   83  123   3
+16 motion paths, all 256 boundary pairs, 120 four-trick sequences: neutral outputs.
+Seated paw and scratch: common entry/exit, support restored before rising. Five rear strokes.
+Both swimming routines: six alternating cycles. Lower swim and lie use the extra range only during floor poses.
+Love: front, rear, front. This is a simulation of PWM commands, not a sensor measurement.
