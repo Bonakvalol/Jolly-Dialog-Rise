@@ -70,25 +70,25 @@ static bool pending_show;
 static bool greeting_motion;
 
 static const command_t commands[CMD_COUNT] = {
-    [CMD_GOOD_BOY] = {"Good boy / Молодец", anim_good_boy},
-    [CMD_SIT_DOWN] = {"Sit down / Сидеть", anim_sit_down},
-    [CMD_LIE_DOWN] = {"Lie down / Лежать", anim_lie_down},
-    [CMD_STRETCH] = {"Stretch / Потянись", anim_stretch},
-    [CMD_WALK] = {"Come here / Ко мне", anim_walk},
-    [CMD_DANCE] = {"Dance / Танцуй", anim_dance},
-    [CMD_BYE] = {"Bye Jolly / Пока", NULL},
-    [CMD_WAVE] = {"Wave / Лапу", anim_wave},
-    [CMD_SCRATCH] = {"Scratch / Почешись", anim_scratch},
-    [CMD_SWIM] = {"Swim / Плыви", anim_swim},
-    [CMD_BOW] = {"Bow / Поклон", anim_bow},
-    [CMD_NAME] = {"Джолик", NULL},
-    [CMD_SHOW] = {"Show time / Покажи, что умеешь", run_show},
-    [CMD_NAME_SHOW] = {"Джолик, покажи, что умеешь", NULL},
-    [CMD_STOP] = {"Stop / Стоп", NULL},
-    [CMD_DISCO] = {"Disco / Дискотека", run_disco},
-    [CMD_CUTE] = {"Cute Jolly / Милый Джоули", anim_cute},
-    [CMD_HELLO] = {"Hello / Приветствие", anim_hello},
-    [CMD_LOVE] = {"I love you / Люблю тебя", anim_love},
+    [CMD_GOOD_BOY] = {"Good boy / Молодец", anim_good_boy}, // идеал 
+    [CMD_SIT_DOWN] = {"Sit down / Сидеть", anim_sit_down}, // без грузов переворачивается
+    [CMD_LIE_DOWN] = {"Lie down / Лежать", anim_lie_down}, // хорошо но на пересмотр
+    [CMD_STRETCH] = {"Stretch / Потянись", anim_stretch}, // идеал 
+    [CMD_WALK] = {"Come here / Ко мне", anim_walk}, // идеал 
+    [CMD_DANCE] = {"Dance / Танцуй", anim_dance}, // идеал 
+    [CMD_BYE] = {"Bye Jolly / Пока", NULL}, // идеал 
+    [CMD_WAVE] = {"Wave / Лапу", anim_wave}, // без грузов переворачивается
+    [CMD_SCRATCH] = {"Scratch / Почешись", anim_scratch}, // без грузов переворачивается
+    [CMD_SWIM] = {"Swim / Плыви", anim_swim}, // идеал 
+    [CMD_BOW] = {"Bow / Поклон", anim_bow},  // хорошо но на пересмотр
+    [CMD_NAME] = {"Джолик", NULL}, // пересмотр
+    [CMD_SHOW] = {"Show time / Покажи, что умеешь", run_show}, // пересмотр
+    [CMD_NAME_SHOW] = {"Джолик, покажи, что умеешь", NULL}, // пересмотр
+    [CMD_STOP] = {"Stop / Стоп", NULL}, // пересмотр
+    [CMD_DISCO] = {"Disco / Дискотека", run_disco}, // хорошо но на пересмотр
+    [CMD_CUTE] = {"Cute Jolly / Милый Джоули", anim_cute}, // идеал 
+    [CMD_HELLO] = {"Hello / Приветствие", anim_hello}, // пересмотр
+    [CMD_LOVE] = {"I love you / Люблю тебя", anim_love}, // хорошо но на пересмотр
 };
 
 static const struct { int id; const char *sounds; } vocabulary[] = {

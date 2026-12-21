@@ -140,7 +140,7 @@ void servo_all_neutral(void)
 // Angles in order FL, FR, BL, BR. Mirroring is handled by set_fr and set_bl.
 // ---------------------------------------------------------------------------
 
-void anim_good_boy(void)
+void anim_good_boy(void)// идеал 
 {
     const int wag[] = {-8, 10, -12, 12, -10, 8, -5, 5, 0};
     for (int i = 0; i < (int)(sizeof(wag) / sizeof(wag[0])); ++i) {
@@ -159,29 +159,26 @@ bool servo_neutral_pwm(void)
     return true;
 }
 
-enum { SIT_FRONT = 118 };
+enum { SIT_FRONT = 110 };
 _Static_assert(SIT_REAR_DEG > 115 && SIT_REAR_DEG <= 135, "Seat range");
 static const legs_t seated = {SIT_FRONT, SIT_FRONT, SIT_REAR_DEG, SIT_REAR_DEG};
 
 static void sit_start(void)
 {
-    // Bend the front supports before the hind legs fold.
-    ease_to((legs_t){104, 104, 90, 90}, 700);
-    ease_to((legs_t){SIT_FRONT, SIT_FRONT, 115, 115}, 1320);
-    ease_to(seated, 1420);
+    ease_to((legs_t){102, 102, 96, 96}, 800);
+    ease_to((legs_t){SIT_FRONT, SIT_FRONT, 110, 110}, 1160);
+    ease_to(seated, 1640);
     ESP_LOGI("Jolly", "SIT | front %d rear %d", SIT_FRONT, SIT_REAR_DEG);
     delay_ms(400);
 }
 
 static void sit_finish(void)
 {
-    // Level the body on four bent legs, then lift both ends together.
-    ESP_LOGI("Jolly", "RISE | level before lifting");
-    ease_to((legs_t){132, 132, SIT_REAR_DEG, SIT_REAR_DEG}, 880);
+    // Let the rear pair catch up before straightening all four legs.
+    ESP_LOGI("Jolly", "RISE | rear to level, then all four");
+    ease_to((legs_t){SIT_FRONT, SIT_FRONT, SIT_FRONT, SIT_FRONT}, 1260);
     delay_ms(240);
-    ease_to((legs_t){128, 128, 128, 128}, 620);
-    delay_ms(200);
-    ease_to((legs_t){90, 90, 90, 90}, 2360);
+    ease_to((legs_t){90, 90, 90, 90}, 1900);
     delay_ms(1000);
 }
 
@@ -288,7 +285,7 @@ static void swim_rise(void)
     settle();
 }
 
-void anim_cute(void)
+void anim_cute(void) // идеал 
 {
     ESP_LOGI("Jolly", "CUTE | fold=%d rear=%d kick=%d", SWIM_FOLD, REAR_SIGN, FLUTTER);
     const int rest = SWIM_FOLD;
@@ -305,25 +302,49 @@ void anim_cute(void)
     swim_rise();
 }
 
-void anim_swim(void)
+void anim_swim(void) // идеал 
 {
-    enum { DEEP = 80, TOP = 90 - DEEP, BOTTOM = TOP + 16 };
-    _Static_assert(DEEP <= 80 && BOTTOM < 90 - SWIM_FOLD, "Deep swim range");
-    const legs_t low = {TOP, TOP, TOP, TOP};
-    const legs_t front = {TOP, TOP, BOTTOM, BOTTOM};
-    const legs_t rear = {BOTTOM, BOTTOM, TOP, TOP};
-    ESP_LOGI("Jolly", "SWIM | fold=%d | front/rear pairs", DEEP);
-    swim_lower();
-    interpolate(low, 1700, DEEP);
-    delay_ms(400);
-    for (int i = 0; i < 6; ++i) {
-        interpolate(front, 340, DEEP);
-        interpolate(rear, 340, DEEP);
+    enum { FOLD = 80, FRONT = 90 + FOLD, REAR = 90 - FOLD };
+    const legs_t flat = {FRONT, FRONT, REAR, REAR};
+    // Offsets from the stretched pose, ordered FL, FR, BL, BR.
+    static const struct { legs_t kick; int ms; } strokes[] = {
+        {{15,  0,  0, 15}, 200},
+    {{ 0, 15, 15,  0}, 180},
+    {{15,  0,  0, 15}, 200},
+    {{ 0, 15, 15,  0}, 220},
+    {{15,  0,  0, 15}, 200},
+    {{ 0, 15, 15,  0}, 200},
+    {{ 0,  0,  0,  0}, 180},
+    {{20, 20, 20, 20}, 240},
+    {{ 0,  0,  0,  0}, 240},
+    {{20, 20, 20, 20}, 240},
+    {{ 0,  0,  0,  0}, 240},
+    {{15,  0,  0, 15}, 200},
+    {{ 0, 15, 15,  0}, 200},
+    {{ 0,  0,  0,  0}, 180},
+    };
+
+    ESP_LOGI("Jolly", "SWIM | front forward | front first");
+    ease_to((legs_t){114, 114, 66, 66}, 500);
+    ease_to((legs_t){135, 135, 45, 45}, 500);
+    interpolate(flat, 600, FOLD);
+    delay_ms(500);
+    for (int pass = 0; pass < 2; ++pass) {
+        for (unsigned i = 0; i < sizeof(strokes) / sizeof(strokes[0]); ++i) {
+            legs_t k = strokes[i].kick;
+            if (pass) k = (legs_t){k.fr, k.fl, k.br, k.bl};
+            interpolate((legs_t){FRONT-k.fl, FRONT-k.fr, REAR+k.bl, REAR+k.br},
+                        strokes[i].ms, FOLD);
+        }
+        interpolate(flat, 200, FOLD);
+        delay_ms(pass ? 300 : 140);
     }
-    interpolate(low, 340, DEEP);
-    delay_ms(300);
-    interpolate(swim_pose(SWIM_FOLD, SWIM_FOLD), 1760, DEEP);
-    swim_rise();
+
+    // Keep the hind legs folded until both front legs are vertical.
+    interpolate((legs_t){90, 90, REAR, REAR}, 800, FOLD);
+    delay_ms(240);
+    interpolate((legs_t){90, 90, 90, 90}, 800, FOLD);
+    delay_ms(500);
 }
 
 void anim_bow(void)
@@ -357,7 +378,7 @@ void anim_stretch(void)
     delay_ms(360);
 }
 
-void anim_walk(void)
+void anim_walk(void)// идеал 
 {
     reset_to_neutral();
 
@@ -377,7 +398,7 @@ void anim_walk(void)
     settle();
 }
 
-void anim_dance(void)
+void anim_dance(void)// идеал 
 {
     reset_to_neutral();
 
