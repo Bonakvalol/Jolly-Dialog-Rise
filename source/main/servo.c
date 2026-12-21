@@ -337,7 +337,7 @@ void anim_swim(void) // идеал
                         strokes[i].ms, FOLD);
         }
         interpolate(flat, 200, FOLD);
-        delay_ms(pass ? 300 : 140);
+        delay_ms(pass ? 300 : 140); 
     }
 
     // Keep the hind legs folded until both front legs are vertical.
