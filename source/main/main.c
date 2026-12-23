@@ -10,6 +10,9 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 
+#include "freertos/queue.h"
+#include "driver/usb_serial_jtag.h"
+
 #include "esp_wn_iface.h"
 #include "esp_wn_models.h"
 #include "esp_afe_sr_iface.h"
@@ -55,7 +58,7 @@ static SemaphoreHandle_t motion_available;
 enum {
     CMD_GOOD_BOY, CMD_SIT_DOWN, CMD_LIE_DOWN, CMD_STRETCH, CMD_WALK, CMD_DANCE,
     CMD_BYE, CMD_WAVE, CMD_SCRATCH, CMD_SWIM, CMD_BOW, CMD_NAME,
-    CMD_SHOW, CMD_NAME_SHOW, CMD_STOP, CMD_DISCO, CMD_LOVE, CMD_CUTE, CMD_HELLO, CMD_COUNT
+    CMD_SHOW, CMD_NAME_SHOW, CMD_STOP, CMD_DISCO, CMD_LOVE, CMD_CUTE, CMD_WAKE, CMD_COUNT
 };
 
 typedef struct {
@@ -70,25 +73,24 @@ static bool pending_show;
 static bool greeting_motion;
 
 static const command_t commands[CMD_COUNT] = {
-    [CMD_GOOD_BOY] = {"Good boy / Молодец", anim_good_boy}, // идеал 
-    [CMD_SIT_DOWN] = {"Sit down / Сидеть", anim_sit_down}, // без грузов переворачивается
-    [CMD_LIE_DOWN] = {"Lie down / Лежать", anim_lie_down}, // хорошо но на пересмотр
-    [CMD_STRETCH] = {"Stretch / Потянись", anim_stretch}, // идеал 
-    [CMD_WALK] = {"Come here / Ко мне", anim_walk}, // идеал 
-    [CMD_DANCE] = {"Dance / Танцуй", anim_dance}, // идеал 
-    [CMD_BYE] = {"Bye Jolly / Пока", NULL}, // идеал 
-    [CMD_WAVE] = {"Wave / Лапу", anim_wave}, // без грузов переворачивается
-    [CMD_SCRATCH] = {"Scratch / Почешись", anim_scratch}, // без грузов переворачивается
-    [CMD_SWIM] = {"Swim / Плыви", anim_swim}, // идеал 
-    [CMD_BOW] = {"Bow / Поклон", anim_bow},  // хорошо но на пересмотр
-    [CMD_NAME] = {"Джолик", NULL}, // пересмотр
-    [CMD_SHOW] = {"Show time / Покажи, что умеешь", run_show}, // пересмотр
-    [CMD_NAME_SHOW] = {"Джолик, покажи, что умеешь", NULL}, // пересмотр
-    [CMD_STOP] = {"Stop / Стоп", NULL}, // пересмотр
-    [CMD_DISCO] = {"Disco / Дискотека", run_disco}, // хорошо но на пересмотр
-    [CMD_CUTE] = {"Cute Jolly / Милый Джоули", anim_cute}, // идеал 
-    [CMD_HELLO] = {"Hello / Приветствие", anim_hello}, // пересмотр
-    [CMD_LOVE] = {"I love you / Люблю тебя", anim_love}, // хорошо но на пересмотр
+    [CMD_GOOD_BOY] = {"Good boy / Молодец", anim_good_boy}, 
+    [CMD_SIT_DOWN] = {"Sit down / Сидеть", anim_sit_down}, 
+    [CMD_LIE_DOWN] = {"Lie down / Лежать", anim_lie_down}, 
+    [CMD_STRETCH] = {"Stretch / Потянись", anim_stretch}, 
+    [CMD_WALK] = {"Come here / Ко мне", anim_walk}, 
+    [CMD_DANCE] = {"Dance / Танцуй", anim_dance}, 
+    [CMD_BYE] = {"Bye Jolly / Пока", NULL}, 
+    [CMD_WAVE] = {"Wave / Лапу", anim_wave}, 
+    [CMD_SCRATCH] = {"Scratch / Почешись", anim_scratch}, 
+    [CMD_SWIM] = {"Swim / Плыви", anim_swim}, 
+    [CMD_BOW] = {"Bow / Поклон", anim_bow},  
+    [CMD_SHOW] = {"Show time / Покажи, что умеешь", run_show}, 
+    [CMD_NAME_SHOW] = {"Джолик, покажи, что умеешь", NULL}, // проверить русс
+    [CMD_STOP] = {"Stop / Стоп", NULL}, 
+    [CMD_DISCO] = {"Disco / Дискотека", run_disco}, // можно переписать будет
+    [CMD_CUTE] = {"Cute Jolly / Милый Джоули", anim_cute}, 
+    [CMD_LOVE] = {"I love you / Люблю тебя", anim_love}, 
+    [CMD_WAKE] = {"Wake / Пробуждение", anim_wake}, //hi jolly
 };
 
 static const struct { int id; const char *sounds; } vocabulary[] = {
@@ -133,7 +135,18 @@ static const struct { int id; const char *sounds; } vocabulary[] = {
 };
 
 #define SHOW_LENGTH 4
-static const int tricks[] = {CMD_WAVE, CMD_BOW, CMD_SCRATCH, CMD_STRETCH, CMD_GOOD_BOY};
+
+static const int tricks[] = {
+    CMD_BOW,
+    CMD_CUTE,
+    CMD_LOVE,
+    CMD_SCRATCH,
+    CMD_LIE_DOWN,
+    CMD_SIT_DOWN,
+    CMD_STRETCH,
+    CMD_SWIM
+};
+
 #define TRICK_COUNT (sizeof(tricks) / sizeof(tricks[0]))
 _Static_assert(TRICK_COUNT >= SHOW_LENGTH && TRICK_COUNT >= 3, "Show pool too small");
 
@@ -180,27 +193,40 @@ static void run_show(void)
 {
     static int last_first = -1;
     int plan[SHOW_LENGTH];
+
     plan_show(plan, last_first, last_motion);
+
     for (int i = 0; i < SHOW_LENGTH; ++i) {
         if (atomic_load(&cancel_sequence)) break;
+
         int id = plan[i];
+
         if (i == 0) last_first = id;
-        ESP_LOGI("Jolly", "SHOW step=%d/%d id=%d %s", i+1, SHOW_LENGTH, id, commands[id].name);
-        if (id == CMD_WAVE) anim_hello();
-        else if (id == CMD_SCRATCH) anim_show_scratch();
-        else commands[id].move();
+
+        ESP_LOGI("Jolly", "SHOW step=%d/%d id=%d %s",
+                 i + 1, SHOW_LENGTH, id, commands[id].name);
+
+        commands[id].move();
+
         last_motion = id;
+
         vTaskDelay(pdMS_TO_TICKS(40));
+
         if (!servo_neutral_pwm()) {
             ESP_LOGW("Jolly", "SHOW ended: check neutral PWM");
             return;
         }
+
         if (i + 1 != SHOW_LENGTH) {
-            for (int j = 0; j < 8 && !atomic_load(&cancel_sequence); j++)
+            for (int j = 0; j < 8 &&
+                 !atomic_load(&cancel_sequence); j++) {
                 vTaskDelay(pdMS_TO_TICKS(50));
+            }
         }
     }
-    if (atomic_load(&cancel_sequence)) ESP_LOGI("Jolly", "SHOW cancelled");
+
+    if (atomic_load(&cancel_sequence))
+        ESP_LOGI("Jolly", "SHOW cancelled");
 }
 
 enum { FRAME_SAMPLES = 320, DISCO_MS = 20000 };
@@ -391,10 +417,19 @@ static void handle_command(esp_afe_sr_data_t *afe, int id)
 static void greet(esp_afe_sr_data_t *afe)
 {
     if (listening || cooldown) return;
+
     set_listening(afe, true);
-    if (motors_enabled && uxSemaphoreGetCount(motion_available)) {
-        handle_command(afe, CMD_HELLO);
+
+    if (motors_enabled &&
+        xSemaphoreTake(motion_available, 0) == pdTRUE) {
+
+        int id = CMD_WAKE;
         greeting_motion = true;
+
+        if (xQueueSend(servo_cmd_queue, &id, 0) != pdTRUE) {
+            greeting_motion = false;
+            xSemaphoreGive(motion_available);
+        }
     }
 }
 
@@ -510,7 +545,7 @@ static void servo_Task(void *arg)
         }
         ESP_LOGI("Jolly", "START id=%d %s", id, commands[id].name);
         commands[id].move();
-        if (id != CMD_SHOW) last_motion = id == CMD_HELLO ? CMD_WAVE : id;
+        if (id != CMD_SHOW) last_motion = id;
         vTaskDelay(pdMS_TO_TICKS(40));
         if (!servo_neutral_pwm()) {
             ESP_LOGW("Jolly", "Retry neutral PWM before next motion");
@@ -523,6 +558,120 @@ static void servo_Task(void *arg)
         }
         ESP_LOGI("Jolly", "DONE id=%d %s neutral=OK", id, commands[id].name);
         xSemaphoreGive(motion_available);
+    }
+}
+
+static const struct {
+    const char *name;
+    int id;
+} serial_commands[] = {
+    {"good",    CMD_GOOD_BOY},
+    {"sit",     CMD_SIT_DOWN},
+    {"lie",     CMD_LIE_DOWN},
+    {"stretch", CMD_STRETCH},
+    {"walk",    CMD_WALK},
+    {"dance",   CMD_DANCE},
+    {"wave",    CMD_WAVE},
+    {"scratch", CMD_SCRATCH},
+    {"swim",    CMD_SWIM},
+    {"bow",     CMD_BOW},
+    {"show",    CMD_SHOW},
+    {"disco",   CMD_DISCO},
+    {"love",    CMD_LOVE},
+    {"cute",    CMD_CUTE},
+};
+
+static void serial_execute(const char *cmd)
+{
+    if (strcmp(cmd, "help") == 0) {
+        printf("\nAvailable commands:\n");
+
+        for (int i = 0; i < sizeof(serial_commands) /
+                            sizeof(serial_commands[0]); i++) {
+            printf("  %s\n", serial_commands[i].name);
+        }
+
+        printf("  stop\n");
+        printf("  help\n");
+        return;
+    }
+
+    if (strcmp(cmd, "stop") == 0) {
+        atomic_store(&cancel_sequence, true);
+        printf("STOP requested\n");
+        return;
+    }
+
+    for (int i = 0; i < sizeof(serial_commands) /
+                        sizeof(serial_commands[0]); i++) {
+
+        if (strcmp(cmd, serial_commands[i].name) != 0)
+            continue;
+
+        int id = serial_commands[i].id;
+
+        if (!motors_enabled) {
+            printf("ERROR: motors disabled\n");
+            return;
+        }
+
+        if (xSemaphoreTake(motion_available, 0) != pdTRUE) {
+            printf("BUSY: wait for current animation\n");
+            return;
+        }
+
+        atomic_store(&cancel_sequence, false);
+
+        if (xQueueSend(servo_cmd_queue, &id, 0) != pdTRUE) {
+            xSemaphoreGive(motion_available);
+            printf("ERROR: queue full\n");
+            return;
+        }
+
+        printf("OK: %s\n", cmd);
+        return;
+    }
+
+    printf("Unknown command. Type help\n");
+}
+
+static void serial_Task(void *arg)
+{
+    char line[128];
+    int pos = 0;
+    uint8_t ch;
+    bool overflow = false;
+
+    printf("\nJOLLY USB CONTROL READY\n");
+    printf("Type help for commands\n");
+
+    while (1) {
+        int n = usb_serial_jtag_read_bytes(
+            &ch, 1, pdMS_TO_TICKS(100)
+        );
+
+        if (n <= 0)
+            continue;
+
+        if (ch == '\r' || ch == '\n') {
+            if (!overflow && pos > 0) {
+                line[pos] = '\0';
+                serial_execute(line);
+            }
+
+            pos = 0;
+            overflow = false;
+        }
+        else if (ch == 8 || ch == 127) {
+            if (pos > 0)
+                pos--;
+        }
+        else if (ch >= 32 && ch <= 126) {
+            if (pos < sizeof(line) - 1)
+                line[pos++] = ch;
+            else
+                overflow = true;
+        }
     }
 }
 
@@ -560,4 +709,25 @@ void app_main()
     ESP_ERROR_CHECK(xTaskCreatePinnedToCore(servo_Task, "servo", 4096, NULL, 5, NULL, 0) == pdPASS ? ESP_OK : ESP_ERR_NO_MEM);
     ESP_ERROR_CHECK(xTaskCreatePinnedToCore(detect_Task, "detect", 8192, afe_data, 5, NULL, 1) == pdPASS ? ESP_OK : ESP_ERR_NO_MEM);
     ESP_ERROR_CHECK(xTaskCreatePinnedToCore(feed_Task, "feed", 8192, afe_data, 5, NULL, 0) == pdPASS ? ESP_OK : ESP_ERR_NO_MEM);
+
+        usb_serial_jtag_driver_config_t usb_config = {
+        .tx_buffer_size = 1024,
+        .rx_buffer_size = 1024
+    };
+
+    ESP_ERROR_CHECK(
+        usb_serial_jtag_driver_install(&usb_config)
+    );
+
+    ESP_ERROR_CHECK(
+        xTaskCreatePinnedToCore(
+            serial_Task,
+            "serial",
+            4096,
+            NULL,
+            3,
+            NULL,
+            0
+        ) == pdPASS ? ESP_OK : ESP_ERR_NO_MEM
+    );
 }

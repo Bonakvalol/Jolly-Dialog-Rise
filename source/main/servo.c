@@ -159,57 +159,72 @@ bool servo_neutral_pwm(void)
     return true;
 }
 
-enum { SIT_FRONT = 110 };
-_Static_assert(SIT_REAR_DEG > 115 && SIT_REAR_DEG <= 135, "Seat range");
-static const legs_t seated = {SIT_FRONT, SIT_FRONT, SIT_REAR_DEG, SIT_REAR_DEG};
+enum { SIT_FRONT = 90, SIT_SPAN = 90 };
+_Static_assert(SIT_REAR_DEG >= 0 && SIT_REAR_DEG <= 180, "Seat range");
+static const legs_t seated = {
+    SIT_FRONT, SIT_FRONT, SIT_REAR_DEG, SIT_REAR_DEG
+};
 
 static void sit_start(void)
 {
-    ease_to((legs_t){102, 102, 96, 96}, 800);
-    ease_to((legs_t){SIT_FRONT, SIT_FRONT, 110, 110}, 1160);
-    ease_to(seated, 1640);
+    interpolate((legs_t){90, 90, 90, 90}, 600, SIT_SPAN);
+    interpolate((legs_t){SIT_FRONT, SIT_FRONT, 30, 30}, 700, SIT_SPAN);
+    interpolate(seated, 840, SIT_SPAN);
     ESP_LOGI("Jolly", "SIT | front %d rear %d", SIT_FRONT, SIT_REAR_DEG);
     delay_ms(400);
 }
 
 static void sit_finish(void)
 {
-    // Let the rear pair catch up before straightening all four legs.
-    ESP_LOGI("Jolly", "RISE | rear to level, then all four");
-    ease_to((legs_t){SIT_FRONT, SIT_FRONT, SIT_FRONT, SIT_FRONT}, 1260);
-    delay_ms(240);
-    ease_to((legs_t){90, 90, 90, 90}, 1900);
-    delay_ms(1000);
+    ESP_LOGI("Jolly", "RISE");
+    interpolate((legs_t){90, 90, 90, 90}, 800, SIT_SPAN);
+    delay_ms(600);
 }
 
 void anim_sit_down(void)
 {
     sit_start();
-    delay_ms(1600);
+    delay_ms(1000);
     sit_finish();
+}
+
+void anim_wake(void)
+{
+    interpolate((legs_t){160, 90, 90, 90}, 500, 90);
+    delay_ms(300);
+    interpolate((legs_t){90, 90, 90, 90}, 500, 90);
+    delay_ms(150);
+    interpolate((legs_t){90, 160, 90, 90}, 500, 90);
+    delay_ms(300);
+    interpolate((legs_t){90, 90, 90, 90}, 500, 90);
+    delay_ms(200);
 }
 
 void anim_wave(void)
 {
-    sit_start();
-    ease_to((legs_t){132, SIT_FRONT, SIT_REAR_DEG, SIT_REAR_DEG}, 740);
-    delay_ms(1060);
-    ease_to(seated, 860);
+    interpolate((legs_t){90, 90, 90, 90}, 600, 90);
+    interpolate((legs_t){180, 90, 90, 90}, 800, 90);
+    delay_ms(1000);
+    interpolate((legs_t){90, 90, 90, 90}, 800, 90);
     delay_ms(500);
-    sit_finish();
 }
 
 void anim_scratch(void)
 {
-    enum { LOW = 146, HIGH = 160, SPAN = HIGH - 90 };
-    _Static_assert(LOW > SIT_REAR_DEG && LOW < HIGH && HIGH <= 160, "Scratch range");
+    enum { LOW = 150, HIGH = 170, SPAN = 90 };
+
+    _Static_assert(LOW >= 0 && LOW < HIGH && HIGH <= 180, "Scratch range");
+
     sit_start();
+
     interpolate((legs_t){SIT_FRONT, SIT_FRONT, SIT_REAR_DEG, HIGH}, 820, SPAN);
     delay_ms(200);
+
     for (int i = 0; i < 5; ++i) {
         interpolate((legs_t){SIT_FRONT, SIT_FRONT, SIT_REAR_DEG, LOW}, 240, SPAN);
         interpolate((legs_t){SIT_FRONT, SIT_FRONT, SIT_REAR_DEG, HIGH}, 240, SPAN);
     }
+
     interpolate(seated, 840, SPAN);
     delay_ms(500);
     sit_finish();
@@ -236,16 +251,7 @@ static void rise_from_floor(void)
     settle();
 }
 
-void anim_hello(void)
-{
-    ease_to((legs_t){90, 82, 96, 96}, 300);
-    ease_to((legs_t){56, 82, 96, 96}, 440);
-    for (int i = 0; i < 2; i++) {
-        ease_to((legs_t){74, 82, 96, 96}, 200);
-        ease_to((legs_t){56, 82, 96, 96}, 200);
-    }
-    settle();
-}
+
 
 void anim_show_scratch(void)
 {
@@ -350,7 +356,7 @@ void anim_swim(void) // идеал
 void anim_bow(void)
 {
     ESP_LOGI("Jolly", "BOW | front 135 rear 90");
-    ease_to((legs_t){135, 135, 90, 90}, 640);
+    ease_to((legs_t){150, 150, 90, 90}, 640);
     delay_ms(1000);
     ease_to((legs_t){90, 90, 90, 90}, 920);
     delay_ms(360);
@@ -360,9 +366,9 @@ void anim_lie_down(void)
 {
     const int front = 90 + FLOOR_FOLD, rear = 90 - FLOOR_FOLD;
     lie_flat();
-    floor_to((legs_t){front, front, rear, rear}, 1040);
-    delay_ms(2000);
-    floor_to(lying, 1200);
+    floor_to((legs_t){front, front, rear, rear}, 600);
+    delay_ms(1000);
+    floor_to(lying, 360);
     rise_from_floor();
 }
 

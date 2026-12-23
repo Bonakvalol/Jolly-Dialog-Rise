@@ -1,0 +1,123 @@
+Command: D:\.espressif\python_env\idf5.5_py3.12_env\Scripts\python.exe D:\.espressif\v5.5.7\esp-idf\tools/idf_monitor.py -p COM9 -b 115200 --toolchain-prefix xtensa-esp32s3-elf- --target esp32s3 --revision 0 D:\Jolly-Dialog-Rise\source\build\speech_commands_recognition.elf D:\Jolly-Dialog-Rise\source\build\bootloader\bootloader.elf --force-color -m 'D:\.espressif\python_env\idf5.5_py3.12_env\Scripts\python.exe' 'D:\.espressif\v5.5.7\esp-idf\tools\idf.py' '-p' 'COM9'
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x15 (USB_UART_CHIP_RESET),boot:0x2a (SPI_FAST_FLASH_BOOT)
+Saved PC:0x4037ce42
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x1614
+load:0x403c8700,len:0xe3c
+load:0x403cb700,len:0x3140
+entry 0x403c892c
+[0;32mI (24) boot: ESP-IDF v5.5.7 2nd stage bootloader[0m
+[0;32mI (24) boot: compile time Dec 23 2026 22:41:32[0m
+[0;32mI (25) boot: chip revision: v0.2[0m
+[0;32mI (25) qio_mode: Enabling default flash chip QIO[0m
+[0;32mI (29) boot.esp32s3: Boot SPI Speed : 80MHz[0m
+[0;32mI (33) boot.esp32s3: SPI Mode       : QIO[0m
+[0;32mI (37) boot.esp32s3: SPI Flash Size : 8MB[0m
+[0;32mI (40) boot: Partition Table:[0m
+[0;32mI (43) boot: ## Label            Usage          Type ST Offset   Length[0m
+[0;32mI (49) boot:  0 factory          factory app      00 00 00010000 00200000[0m
+[0;32mI (56) boot:  1 model            Unknown data     01 82 00210000 0050c000[0m
+[0;32mI (62) esp_image: segment 0: paddr=00010020 vaddr=3c090020 size=17474h ( 95348) map[0m
+[0;32mI (84) esp_image: segment 1: paddr=0002749c vaddr=3fc9a300 size=06504h ( 25860) load[0m
+[0;32mI (89) esp_image: segment 2: paddr=0002d9a8 vaddr=40378000 size=02670h (  9840) load[0m
+[0;32mI (92) esp_image: segment 3: paddr=00030020 vaddr=42000020 size=85240h (545344) map[0m
+[0;32mI (178) esp_image: segment 4: paddr=000b5268 vaddr=4037a670 size=0fc1ch ( 64540) load[0m
+[0;32mI (191) esp_image: segment 5: paddr=000c4e8c vaddr=50000000 size=00020h (    32) load[0m
+[0;32mI (199) boot: Loaded app from partition at offset 0x10000[0m
+[0;32mI (205) octal_psram: vendor id    : 0x0d (AP)[0m
+[0;32mI (205) octal_psram: dev id       : 0x02 (generation 3)[0m
+[0;32mI (206) octal_psram: density      : 0x03 (64 Mbit)[0m
+[0;32mI (207) octal_psram: good-die     : 0x01 (Pass)[0m
+[0;32mI (211) octal_psram: Latency      : 0x01 (Fixed)[0m
+[0;32mI (216) octal_psram: VCC          : 0x01 (3V)[0m
+[0;32mI (220) octal_psram: SRF          : 0x01 (Fast Refresh)[0m
+[0;32mI (225) octal_psram: BurstType    : 0x01 (Hybrid Wrap)[0m
+[0;32mI (230) octal_psram: BurstLen     : 0x01 (32 Byte)[0m
+[0;32mI (234) octal_psram: Readlatency  : 0x02 (10 cycles@Fixed)[0m
+[0;32mI (239) octal_psram: DriveStrength: 0x00 (1/1)[0m
+[0;32mI (244) MSPI Timing: Enter psram timing tuning[0m
+[0;32mI (248) esp_psram: Found 8MB PSRAM device[0m
+[0;32mI (251) esp_psram: Speed: 80MHz[0m
+[0;32mI (254) cpu_start: Multicore app[0m
+[0;32mI (559) esp_psram: SPI SRAM memory test OK[0m
+[0;32mI (567) cpu_start: GPIO 44 and 43 are used as console UART I/O pins[0m
+[0;32mI (568) cpu_start: Pro cpu start user code[0m
+[0;32mI (568) cpu_start: cpu freq: 240000000 Hz[0m
+[0;32mI (569) app_init: Application information:[0m
+[0;32mI (573) app_init: Project name:     speech_commands_recognition[0m
+[0;32mI (579) app_init: App version:      fa63092-dirty[0m
+[0;32mI (583) app_init: Compile time:     Dec 23 2026 22:38:49[0m
+[0;32mI (588) app_init: ELF file SHA256:  6748a5632...[0m
+[0;32mI (593) app_init: ESP-IDF:          v5.5.7[0m
+[0;32mI (596) efuse_init: Min chip rev:     v0.0[0m
+[0;32mI (600) efuse_init: Max chip rev:     v0.99 [0m
+[0;32mI (604) efuse_init: Chip rev:         v0.2[0m
+[0;32mI (608) heap_init: Initializing. RAM available for dynamic allocation:[0m
+[0;32mI (614) heap_init: At 3FCA1280 len 00048490 (289 KiB): RAM[0m
+[0;32mI (620) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM[0m
+[0;32mI (625) heap_init: At 600FE000 len 00001FE8 (7 KiB): RTCRAM[0m
+[0;32mI (630) esp_psram: Adding pool of 8192K of PSRAM memory to heap allocator[0m
+[0;32mI (637) spi_flash: detected chip: gd[0m
+[0;32mI (640) spi_flash: flash io: qio[0m
+[0;32mI (643) sleep_gpio: Configure to isolate all GPIO pins in sleep state[0m
+[0;32mI (649) sleep_gpio: Enable automatic switching of GPIO sleep configuration[0m
+[0;32mI (656) main_task: Started on CPU0[0m
+[0;32mI (656) esp_psram: Reserving pool of 32K of internal memory for DMA/internal allocations[0m
+[0;32mI (666) main_task: Calling app_main()[0m
+[0;32mI (666) Jolly: Джолик | запуск[0m
+[0;32mI (1576) Jolly: USER_LED GPIO21 boot test complete[0m
+[0;32mI (1576) Jolly: Low poses | fold=56 | seat=180[0m
+[0;32mI (1586) Jolly: SHOW | 128 plans OK | 4 distinct tricks | no walk[0m
+[0;32mI (1596) Jolly: DISCO test | steady onset=1/1 | pulses=4/4[0m
+[0;32mI (1776) Jolly: GPIO3 neutral PWM duty=1228[0m
+[0;32mI (1956) Jolly: GPIO6 neutral PWM duty=1228[0m
+[0;32mI (2136) Jolly: GPIO4 neutral PWM duty=1228[0m
+[0;32mI (2316) Jolly: GPIO5 neutral PWM duty=1228[0m
+[0;32mI (2316) Jolly: Neutral hold 90 deg | PWM 50 Hz[0m
+[0;32mI (2316) MODEL_LOADER: The storage free size is 23872 KB[0m
+[0;32mI (2316) MODEL_LOADER: The partition size is 5168 KB[0m
+[0;32mI (2316) MODEL_LOADER: Successfully load srmodels[0m
+[0;32mI (2326) AFE_CONFIG: Set VAD Model: vadnet1_medium[0m
+[0;32mI (2326) AFE_CONFIG: Set WakeNet Model: wn9_hijolly_tts2[0m
+MC Quantized vadnet1:vadnet1_mediumv1_Speech_1_0.5_0.1, min speech:128 ms, min noise:992 ms, mode:0, threshold:0.500, channel:1, tigger:v1 (Mar 19 2026 10:55:17)
+MC Quantized wakenet9: wakenet9_tts2h12_Hi jolly_3_0.622_0.626, tigger:v4, mode:0, p:0, (Mar 19 2026 10:55:14)
+[0;32mI (2406) AFE: AFE Version: (1MIC_V251128)[0m
+[0;32mI (2406) AFE: Input PCM Config: total 1 channels(1 microphone, 0 playback), sample rate:16000[0m
+[0;32mI (2416) AFE: AFE Pipeline: [input] -> |VAD(vadnet1_medium)| -> |WakeNet(wn9_hijolly_tts2,)| -> [output][0m
+
+JOLLY USB CONTROL READY
+Type help for commands
+[0;32mI (2426) main_task: Returned from app_main()[0m
+Quantized8 Multinet5: MN5Q8_v2_english_8_0.9_0.90, beam search:v2, (Mar 19 2026 10:55:14)
+[0;32mI (2606) Jolly: Джолик | MultiNet5 | phrases=71[0m
+wakenet9_tts2h12_Hi jolly_3_0.622_0.626 set threshold for 1 word: 0.550000
+[0;32mI (2616) Jolly: WakeNet threshold 0.55 result=1[0m
+[0;32mI (2616) MN_COMMAND: ---------------------SPEECH COMMANDS---------------------[0m
+[0;32mI (2626) MN_COMMAND: Command ID0, phrase ID0: GwD Bu[0m
+[0;32mI (2626) MN_COMMAND: Command ID1, phrase ID1: SgT DtN[0m
+[0;32mI (2636) MN_COMMAND: Command ID2, phrase ID2: Li DtN[0m
+[0;32mI (2636) MN_COMMAND: Command ID3, phrase ID3: STRfp[0m
+[0;32mI (2646) MN_COMMAND: Command ID4, phrase ID4: KcM hmR[0m
+[0;32mI (2646) MN_COMMAND: Command ID5, phrase ID5: DaNS[0m
+[0;32mI (2656) MN_COMMAND: Command ID6, phrase ID6: Bi qnLm[0m
+[0;32mI (2656) MN_COMMAND: Command ID6, phrase ID7: Bi qbLm[0m
+[0;32mI (2666) MN_COMMAND: Command ID7, phrase ID8: WdV[0m
+[0;32mI (2666) MN_COMMAND: Command ID8, phrase ID9: SKRap[0m
+[0;32mI (2676) MN_COMMAND: Command ID9, phrase ID10: SWgM[0m
+[0;32mI (2676) MN_COMMAND: Command ID10, phrase ID11: Bt[0m
+[0;32mI (2676) MN_COMMAND: Command ID0, phrase ID12: McLcDfTS[0m
+[0;32mI (2686) MN_COMMAND: Command ID0, phrase ID13: MnLnDfTS[0m
+[0;32mI (2686) MN_COMMAND: Command ID1, phrase ID14: SgDfT[0m
+[0;32mI (2696) MN_COMMAND: Command ID1, phrase ID15: SmDfT[0m
+[0;32mI (2696) MN_COMMAND: Command ID2, phrase ID16: LgrnT[0m
+[0;32mI (2706) MN_COMMAND: Command ID2, phrase ID17: LmrnT[0m
+[0;32mI (2706) MN_COMMAND: Command ID3, phrase ID18: PcTgNmS[0m
+[0;32mI (2716) MN_COMMAND: Command ID3, phrase ID19: PcTYcNmS[0m
+[0;32mI (2716) MN_COMMAND: Command ID4, phrase ID20: Kc MNf[0m
+[0;32mI (2726) MN_COMMAND: Command ID4, phrase ID21: Kb MNf[0m
+[0;32mI (2726) MN_COMMAND: Command ID5, phrase ID22: TnNTSoY[0m
+[0;32mI (2736) MN_COMMAND: Command ID5, phrase ID23: TcNTSoY[0m
+[0;32mI (2736) MN_COMMAND: Comm

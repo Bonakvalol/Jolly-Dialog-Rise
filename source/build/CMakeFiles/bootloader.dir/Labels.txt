@@ -1,0 +1,13 @@
+# Target labels
+ bootloader
+# Source files and their labels
+D:/Jolly-Dialog-Rise/source/build/CMakeFiles/bootloader
+D:/Jolly-Dialog-Rise/source/build/CMakeFiles/bootloader.rule
+D:/Jolly-Dialog-Rise/source/build/CMakeFiles/bootloader-complete.rule
+D:/Jolly-Dialog-Rise/source/build/bootloader-prefix/src/bootloader-stamp/bootloader-build.rule
+D:/Jolly-Dialog-Rise/source/build/bootloader-prefix/src/bootloader-stamp/bootloader-configure.rule
+D:/Jolly-Dialog-Rise/source/build/bootloader-prefix/src/bootloader-stamp/bootloader-download.rule
+D:/Jolly-Dialog-Rise/source/build/bootloader-prefix/src/bootloader-stamp/bootloader-install.rule
+D:/Jolly-Dialog-Rise/source/build/bootloader-prefix/src/bootloader-stamp/bootloader-mkdir.rule
+D:/Jolly-Dialog-Rise/source/build/bootloader-prefix/src/bootloader-stamp/bootloader-patch.rule
+D:/Jolly-Dialog-Rise/source/build/bootloader-prefix/src/bootloader-stamp/bootloader-update.rule
