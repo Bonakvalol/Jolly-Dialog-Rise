@@ -14,17 +14,26 @@
 #define SERVO_BL_CH    LEDC_CHANNEL_2
 #define SERVO_BR_CH    LEDC_CHANNEL_3
 
-// MG90S pulse range (us) — standard
-#define SERVO_MIN_US   500
-#define SERVO_MAX_US   2500
-#define SERVO_FREQ_HZ  50
+// MG90S PWM configuration
+#define SERVO_MIN_US       500
+#define SERVO_MAX_US       2500
+#define SERVO_FREQ_HZ      50
 
-// Neutral and movement positions (degrees)
-#define SERVO_NEUTRAL  90
-#define SIT_REAR_DEG   20  // 122
-#define FLOOR_FOLD     56
-#define SERVO_FORWARD  60   // FL, BR
-#define SERVO_BACK     120  // FL, BR  (FR, BL are inverted — see servo.c)
+// Mechanical limits (degrees)
+#define SERVO_MIN_DEG      0
+#define SERVO_MAX_DEG      180
+#define SERVO_NEUTRAL      90
+
+// Movement limits relative to neutral
+#define SERVO_NORMAL_SPAN  45  // 45–135°
+#define SERVO_EXT_SPAN     80  // 10–170°
+#define SERVO_FULL_SPAN    90  // 0–180°
+
+// Animation positions
+#define SIT_REAR_DEG       20
+#define FLOOR_FOLD         56
+#define SERVO_FORWARD      60
+#define SERVO_BACK         120
 
 void servo_init(void);
 void servo_set_angle(ledc_channel_t channel, int degrees);
@@ -42,11 +51,15 @@ void anim_wave(void);
 void anim_scratch(void);
 void anim_swim(void);
 void anim_bow(void);
-
 void anim_disco_step(bool right);
 void anim_love(void);
-
 void anim_cute(void);
 void anim_wake(void);
-
 void anim_show_scratch(void);
+
+//новые
+void anim_angry(void);
+void anim_back(void);
+void anim_pushups(void);
+void anim_shake(void);
+void anim_sneak(void);

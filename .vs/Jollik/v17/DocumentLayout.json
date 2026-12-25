@@ -3,10 +3,6 @@
   "WorkspaceRootPath": "D:\\Jolly-Dialog-Rise\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{D16F93F0-A355-4086-9B9E-8D9A00A2E1B9}|Jollik.vcxproj|D:\\Jolly-Dialog-Rise\\source\\main\\servo.c||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
-      "RelativeMoniker": "D:0:0:{D16F93F0-A355-4086-9B9E-8D9A00A2E1B9}|Jollik.vcxproj|solutionrelative:source\\main\\servo.c||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
-    },
-    {
       "AbsoluteMoniker": "D:0:0:{D16F93F0-A355-4086-9B9E-8D9A00A2E1B9}|Jollik.vcxproj|D:\\Jolly-Dialog-Rise\\source\\main\\main.c||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
       "RelativeMoniker": "D:0:0:{D16F93F0-A355-4086-9B9E-8D9A00A2E1B9}|Jollik.vcxproj|solutionrelative:source\\main\\main.c||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
     }
@@ -23,27 +19,14 @@
             {
               "$type": "Document",
               "DocumentIndex": 0,
-              "Title": "servo.c",
-              "DocumentMoniker": "D:\\Jolly-Dialog-Rise\\source\\main\\servo.c",
-              "RelativeDocumentMoniker": "source\\main\\servo.c",
-              "ToolTip": "D:\\Jolly-Dialog-Rise\\source\\main\\servo.c",
-              "RelativeToolTip": "source\\main\\servo.c",
-              "ViewState": "AgIAAJMBAAAAAAAAAAAYwMYBAAASAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000423|",
-              "WhenOpened": "2026-12-21T10:22:53.92Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 1,
               "Title": "main.c",
               "DocumentMoniker": "D:\\Jolly-Dialog-Rise\\source\\main\\main.c",
               "RelativeDocumentMoniker": "source\\main\\main.c",
               "ToolTip": "D:\\Jolly-Dialog-Rise\\source\\main\\main.c",
               "RelativeToolTip": "source\\main\\main.c",
-              "ViewState": "AgIAAD0BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAAB0CAAAAAAAAAAApwDkCAAAKAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000423|",
-              "WhenOpened": "2026-12-21T10:22:30.816Z",
+              "WhenOpened": "2026-12-25T13:36:34.28Z",
               "EditorCaption": ""
             }
           ]

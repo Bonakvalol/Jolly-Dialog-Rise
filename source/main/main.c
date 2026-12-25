@@ -58,7 +58,10 @@ static SemaphoreHandle_t motion_available;
 enum {
     CMD_GOOD_BOY, CMD_SIT_DOWN, CMD_LIE_DOWN, CMD_STRETCH, CMD_WALK, CMD_DANCE,
     CMD_BYE, CMD_WAVE, CMD_SCRATCH, CMD_SWIM, CMD_BOW, CMD_NAME,
-    CMD_SHOW, CMD_NAME_SHOW, CMD_STOP, CMD_DISCO, CMD_LOVE, CMD_CUTE, CMD_WAKE, CMD_COUNT
+    CMD_SHOW, CMD_NAME_SHOW, CMD_STOP, CMD_DISCO, CMD_LOVE, CMD_CUTE, CMD_WAKE, 
+    CMD_ANGRY, CMD_BACK, CMD_PUSHUPS, CMD_SHAKE, CMD_SNEAK,//новые
+
+    CMD_COUNT,
 };
 
 typedef struct {
@@ -85,53 +88,46 @@ static const command_t commands[CMD_COUNT] = {
     [CMD_SWIM] = {"Swim / Плыви", anim_swim}, 
     [CMD_BOW] = {"Bow / Поклон", anim_bow},  
     [CMD_SHOW] = {"Show time / Покажи, что умеешь", run_show}, 
-    [CMD_NAME_SHOW] = {"Джолик, покажи, что умеешь", NULL}, // проверить русс
+    [CMD_NAME_SHOW] = {"Джолик, покажи, что умеешь", NULL}, 
     [CMD_STOP] = {"Stop / Стоп", NULL}, 
-    [CMD_DISCO] = {"Disco / Дискотека", run_disco}, // можно переписать будет
-    [CMD_CUTE] = {"Cute Jolly / Милый Джоули", anim_cute}, 
+    [CMD_DISCO] = {"Disco / Дискотека", run_disco}, 
+    [CMD_CUTE] = {"Cute Jolly / Милый Джоулик", anim_cute},
     [CMD_LOVE] = {"I love you / Люблю тебя", anim_love}, 
-    [CMD_WAKE] = {"Wake / Пробуждение", anim_wake}, //hi jolly
+    [CMD_WAKE] = {"Wake / Пробуждение", anim_wake}, 
+    //новые
+    [CMD_ANGRY] = {"Angry / Злись", anim_angry},
+    [CMD_BACK] = {"Go back / Назад", anim_back},
+    [CMD_PUSHUPS] = {"Push-ups / Отжимайся", anim_pushups}, 
+    [CMD_SHAKE] = {"Shake / Отряхнись", anim_shake},
+    [CMD_SNEAK] = {"Sneak / Подкрадись", anim_sneak},
 };
 
 static const struct { int id; const char *sounds; } vocabulary[] = {
-    {CMD_GOOD_BOY, CONFIG_EN_SPEECH_COMMAND_ID0},
-    {CMD_SIT_DOWN, CONFIG_EN_SPEECH_COMMAND_ID1},
-    {CMD_LIE_DOWN, CONFIG_EN_SPEECH_COMMAND_ID2},
-    {CMD_STRETCH, CONFIG_EN_SPEECH_COMMAND_ID3},
-    {CMD_WALK, CONFIG_EN_SPEECH_COMMAND_ID4},
-    {CMD_DANCE, CONFIG_EN_SPEECH_COMMAND_ID5},
-    {CMD_BYE, "Bi qnLm"}, {CMD_BYE, "Bi qbLm"},
-    {CMD_WAVE, "WdV"}, {CMD_SCRATCH, "SKRap"},
-    {CMD_SWIM, "SWgM"}, {CMD_BOW, "Bt"},
-    {CMD_GOOD_BOY, "McLcDfTS"}, {CMD_GOOD_BOY, "MnLnDfTS"},
-    {CMD_SIT_DOWN, "SgDfT"}, {CMD_SIT_DOWN, "SmDfT"},
-    {CMD_LIE_DOWN, "LgrnT"}, {CMD_LIE_DOWN, "LmrnT"},
-    {CMD_STRETCH, "PcTgNmS"}, {CMD_STRETCH, "PcTYcNmS"},
-    {CMD_WALK, "Kc MNf"}, {CMD_WALK, "Kb MNf"},
-    {CMD_DANCE, "TnNTSoY"}, {CMD_DANCE, "TcNTSoY"},
-    {CMD_WAVE, "LnPo"}, {CMD_WAVE, "PcMnsm"},
-    {CMD_SCRATCH, "PcpgsmS"}, {CMD_SCRATCH, "PcpmsmS"},
-    {CMD_SWIM, "PLgVm"}, {CMD_SWIM, "PLcVm"},
-    {CMD_BOW, "PcKLbN"}, {CMD_BOW, "PcKLeN"},
-    {CMD_BYE, "PcKn"}, {CMD_BYE, "PcKn qnLgK"}, {CMD_BYE, "PcKn qbLgK"},
-    {CMD_NAME, "hi qnLm"}, {CMD_NAME, "hi qbLm"}, {CMD_NAME, "hi qeLm"},
-    {CMD_NAME, "qnLgK"}, {CMD_NAME, "qbLgK"},
-    {CMD_NAME, "PRgVfT qnLgK"}, {CMD_NAME, "PRgVfT qbLgK"},
-    {CMD_SHOW, "sb TiM"}, {CMD_SHOW, "sb Mm"},
-    {CMD_SHOW, "PcKnrg sTb oMfYs"}, {CMD_SHOW, "PcKcrg sTe oMfs"},
-    {CMD_SHOW, "PcKnrg sTn oMfcs"}, {CMD_SHOW, "PcKnrg sb"},
-    {CMD_NAME_SHOW, "qnLgK PcKnrg sTb oMfYs"},
-    {CMD_NAME_SHOW, "qbLgK PcKnrg sTn oMfcs"},
-    {CMD_NAME_SHOW, "qnLgK PcKcrg sTe oMfs"},
-    {CMD_DISCO, "DgSKb"}, {CMD_DISCO, "DmSKb"},
-    {CMD_DISCO, "DgSKcTfKc"}, {CMD_DISCO, "DmSKnTfKn"}, {CMD_DISCO, "DgSKbTfKn"},
-    {CMD_LOVE, "i LcV Yo"}, {CMD_LOVE, "LcV Yo"},
-    {CMD_LOVE, "LYoBLYo TgBYn"}, {CMD_LOVE, "LoBLo TmBn"},
-    {CMD_LOVE, "LoBLYo TmBYn"}, {CMD_LOVE, "LYoBLo TgBa"},
-    {CMD_CUTE, "MmLmY qbLm"}, {CMD_CUTE, "MmLcY qbLm"},
-    {CMD_CUTE, "MmLm qnLm"}, {CMD_CUTE, "MmLgY qnLm"},
-    {CMD_CUTE, "KYoT qnLm"}, {CMD_CUTE, "KYoT qbLm"},
-    {CMD_STOP, "STnP"}, {CMD_STOP, "STbP"}, {CMD_STOP, "STeP"},
+    {CMD_GOOD_BOY, CONFIG_EN_SPEECH_COMMAND_ID0}, {CMD_GOOD_BOY, "McLcDfTS"}, {CMD_GOOD_BOY, "MnLnDfTS"}, {CMD_GOOD_BOY, "McLnDfTS"}, // Good boy / Молодец
+    {CMD_SIT_DOWN, CONFIG_EN_SPEECH_COMMAND_ID1}, {CMD_SIT_DOWN, "SgDfT"}, {CMD_SIT_DOWN, "SmDfT"}, {CMD_SIT_DOWN, "SgDeT"}, // Sit down / Сидеть
+    {CMD_LIE_DOWN, CONFIG_EN_SPEECH_COMMAND_ID2}, {CMD_LIE_DOWN, "LgrnT"}, {CMD_LIE_DOWN, "LmrnT"}, {CMD_LIE_DOWN, "LgrbT"}, // Lie down / Лежать
+    {CMD_STRETCH, CONFIG_EN_SPEECH_COMMAND_ID3}, {CMD_STRETCH, "PcTgNmS"}, {CMD_STRETCH, "PcTYcNmS"}, // Stretch / Потянись
+    {CMD_WALK, CONFIG_EN_SPEECH_COMMAND_ID4}, {CMD_WALK, "Kc MNf"}, {CMD_WALK, "Kb MNf"}, {CMD_WALK, "Kc MNe"}, // Come here / Ко мне
+    {CMD_DANCE, CONFIG_EN_SPEECH_COMMAND_ID5}, {CMD_DANCE, "TnNTSoY"}, {CMD_DANCE, "TcNTSoY"}, {CMD_DANCE, "TnNTSo"}, // Dance / Танцуй
+    {CMD_BYE, "Bi qnLm"}, {CMD_BYE, "Bi qbLm"}, {CMD_BYE, "PcKn"}, {CMD_BYE, "PKn"}, {CMD_BYE, "PcKa"}, {CMD_BYE, "PaKn"}, {CMD_BYE, "PcKn qnLgK"}, {CMD_BYE, "PcKn qbLgK"}, // Bye Jolly / Пока
+    {CMD_WAVE, "WdV"}, {CMD_WAVE, "LnPo"}, {CMD_WAVE, "PcMnsm"}, {CMD_WAVE, "LbPo"}, // Wave / Лапу
+    {CMD_SCRATCH, "SKRap"}, {CMD_SCRATCH, "PcpgsmS"}, {CMD_SCRATCH, "PcpmsmS"}, // Scratch / Почешись
+    {CMD_SWIM, "SWgM"}, {CMD_SWIM, "PLgVm"}, {CMD_SWIM, "PLcVm"}, // Swim / Плыви
+    {CMD_BOW, "Bt"}, {CMD_BOW, "PcKLbN"}, {CMD_BOW, "PcKLeN"}, {CMD_BOW, "PcKLnN"}, // Bow / Поклон
+    {CMD_NAME, "hi qnLm"}, {CMD_NAME, "hi qbLm"}, {CMD_NAME, "hi qeLm"}, {CMD_NAME, "qnLgK"}, {CMD_NAME, "qbLgK"}, {CMD_NAME, "PRgVfT qnLgK"}, {CMD_NAME, "PRgVfT qbLgK"}, {CMD_NAME, "PRmVfT qnLgK"}, {CMD_NAME, "PRgVeT qbLgK"}, // Hi Jolly / Привет, Джолик
+    {CMD_SHOW, "sb TiM"}, {CMD_SHOW, "sb Mm"}, {CMD_SHOW, "PcKnrg sTb oMfYs"}, {CMD_SHOW, "PcKcrg sTe oMfs"}, {CMD_SHOW, "PcKnrg sTn oMfcs"}, {CMD_SHOW, "PcKnrg sb"}, {CMD_SHOW, "PcKnrg sTb oMfs"}, {CMD_SHOW, "PcKcrg sTb oMfYs"}, // Show time / Покажи, что умеешь
+    {CMD_NAME_SHOW, "qnLgK PcKnrg sTb oMfYs"}, {CMD_NAME_SHOW, "qbLgK PcKnrg sTn oMfcs"}, {CMD_NAME_SHOW, "qnLgK PcKcrg sTe oMfs"}, {CMD_NAME_SHOW, "qbLgK PcKnrg sTb oMfs"}, // Джолик, покажи, что умеешь
+    {CMD_DISCO, "DgSKb"}, {CMD_DISCO, "DmSKb"}, {CMD_DISCO, "DgSKcTfKc"}, {CMD_DISCO, "DmSKnTfKn"}, {CMD_DISCO, "DgSKbTfKn"}, {CMD_DISCO, "DgSKcTeKn"}, // Disco / Дискотека
+    {CMD_LOVE, "i LcV Yo"}, {CMD_LOVE, "LcV Yo"}, {CMD_LOVE, "LYoBLYo TgBYn"}, {CMD_LOVE, "LoBLo TmBn"}, {CMD_LOVE, "LoBLYo TmBYn"}, {CMD_LOVE, "LYoBLo TgBa"}, {CMD_LOVE, "LYoBLYo TmBYn"}, // I love you / Люблю тебя
+    {CMD_CUTE, "KYoT qnLm"}, {CMD_CUTE, "KYoT qbLm"}, {CMD_CUTE, "MmLmY qbLgK"}, {CMD_CUTE, "MmLcY qbLgK"}, {CMD_CUTE, "MmLmY qnLgK"}, // Cute Jolly / Милый Джоулик
+    {CMD_STOP, "STnP"}, {CMD_STOP, "STbP"}, {CMD_STOP, "STeP"}, {CMD_STOP, "STaP"}, // Stop / Стоп
+    //новые 
+    {CMD_ANGRY, "aNGRm"}, {CMD_ANGRY, "ZLgS"}, {CMD_ANGRY, "ZLmS"}, {CMD_ANGRY, "ZLgSmS"}, // Angry / Злись
+    {CMD_BACK, "Gb BaK"}, {CMD_BACK, "NnZnD"}, {CMD_BACK, "NcZnT"}, // Go back / Назад
+    {CMD_PUSHUPS, "PoS cPS"}, {CMD_PUSHUPS, "cTrgMnYSn"}, {CMD_PUSHUPS, "cTrmMnYSn"}, // Push-ups / Отжимайся
+    {CMD_SHAKE, "sdK"}, {CMD_SHAKE, "cTRgXNmS"}, {CMD_SHAKE, "cTRmXNmS"}, // Shake / Отряхнись
+    {CMD_SNEAK, "snK"}, {CMD_SNEAK, "pQtkraDis"}, // Sneak / Подкрадись
+    
 };
 
 #define SHOW_LENGTH 4
@@ -246,12 +242,13 @@ static bool beat_sample(beat_detector_t *b, int v)
     int64_t power = (b->squares - (int64_t)b->sum * b->sum / FRAME_SAMPLES) / FRAME_SAMPLES;
     b->samples = b->sum = 0;
     b->squares = 0;
-    bool attack = !b->hold && power > 30 * 30 && power > 3 * b->average &&
-                  power * 3 > 5 * b->previous;
+    bool attack = !b->hold && power > 15 * 15 &&
+              power * 2 > 3 * b->average &&
+              power * 4 > 5 * b->previous;
     b->average += (power - b->average) / 16;
     b->previous = power;
     if (b->hold) --b->hold;
-    if (attack) b->hold = 17;  // 360 ms between triggers, including servo return
+    if (attack) b->hold = 5;  // 360 ms between triggers, including servo return
     return attack;
 }
 
@@ -351,8 +348,8 @@ static bool cooldown;
 
 // XIAO Sense has a single microphone.
 #define WAKE_THRESHOLD 0.55f
-#define NAME_THRESHOLD 0.90f
-#define ACTION_THRESHOLD 0.90f
+#define NAME_THRESHOLD 0.85f
+#define ACTION_THRESHOLD 0.85f
 
 static void tune_wake(esp_afe_sr_data_t *afe)
 {
@@ -579,6 +576,12 @@ static const struct {
     {"disco",   CMD_DISCO},
     {"love",    CMD_LOVE},
     {"cute",    CMD_CUTE},
+    //новые
+    {"angry", CMD_ANGRY},
+    {"back", CMD_BACK},
+    {"pushups", CMD_PUSHUPS},
+    {"shake", CMD_SHAKE},
+    {"sneak", CMD_SNEAK},
 };
 
 static void serial_execute(const char *cmd)
