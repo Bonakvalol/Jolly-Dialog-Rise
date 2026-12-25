@@ -1,4 +1,5 @@
 #include "servo.h"
+#include <stdatomic.h>
 #include "esp_err.h"
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
@@ -10,10 +11,6 @@ typedef struct
 } legs_t;
 
 static legs_t cur = {SERVO_NEUTRAL, SERVO_NEUTRAL, SERVO_NEUTRAL, SERVO_NEUTRAL};
-
-// ---------------------------------------------------------------------------
-// Internal helpers
-// ---------------------------------------------------------------------------
 
 _Static_assert(SERVO_MIN_DEG == 0 && SERVO_MAX_DEG == 180 && SERVO_NEUTRAL == 90, "Servo geometry");
 _Static_assert(SERVO_NORMAL_SPAN > 0 && SERVO_NORMAL_SPAN <= SERVO_EXT_SPAN && SERVO_EXT_SPAN <= SERVO_FULL_SPAN && SERVO_FULL_SPAN <= 90, "Servo spans");
@@ -42,11 +39,71 @@ static void write_angle(ledc_channel_t channel, int degrees, int span)
     ESP_ERROR_CHECK(ledc_update_duty(LEDC_LOW_SPEED_MODE, channel));
 }
 
-static void delay_ms(int ms) { vTaskDelay(pdMS_TO_TICKS(ms)); }
+static atomic_int motion_state = MOTION_RUNNING;
+static bool recovering;
+static TickType_t paused_ticks;
 
-// One target per 50 Hz PWM frame. Smoothstep has a maximum slope of 1.5.
+void servo_motion_begin(void)
+{
+    atomic_store(&motion_state, MOTION_RUNNING);
+}
+
+void servo_request_stop(void)
+{
+    atomic_store(&motion_state, MOTION_STOPPED);
+}
+
+void servo_request_freeze(void)
+{
+    int expected = MOTION_RUNNING;
+    atomic_compare_exchange_strong(&motion_state, &expected, MOTION_FROZEN);
+}
+
+bool servo_motion_stopped(void)
+{
+    return atomic_load(&motion_state) == MOTION_STOPPED;
+}
+
+bool servo_motion_checkpoint(void)
+{
+    if (recovering) return true;
+    if (atomic_load(&motion_state) == MOTION_FROZEN) {
+        TickType_t start = xTaskGetTickCount();
+        TickType_t hold = pdMS_TO_TICKS(5000);
+        while (atomic_load(&motion_state) == MOTION_FROZEN && xTaskGetTickCount() - start < hold) {
+            vTaskDelay(1);
+        }
+        paused_ticks += xTaskGetTickCount() - start;
+        int expected = MOTION_FROZEN;
+        atomic_compare_exchange_strong(&motion_state, &expected, MOTION_RUNNING);
+    }
+    return !servo_motion_stopped();
+}
+
+uint32_t servo_motion_clock(void)
+{
+    return (uint32_t)(xTaskGetTickCount() - paused_ticks);
+}
+
+bool servo_motion_wait(int ms)
+{
+    TickType_t remaining = pdMS_TO_TICKS(ms);
+    while (remaining) {
+        if (!servo_motion_checkpoint()) return false;
+        TickType_t slice = pdMS_TO_TICKS(20);
+        if (!slice) slice = 1;
+        if (slice > remaining) slice = remaining;
+        vTaskDelay(slice);
+        remaining -= slice;
+    }
+    return servo_motion_checkpoint();
+}
+
+static void delay_ms(int ms) { (void)servo_motion_wait(ms); }
+
 static void interpolate(legs_t to, int duration_ms, int span)
 {
+    if (!servo_motion_checkpoint()) return;
     to = (legs_t){bounded(to.fl, span), bounded(to.fr, span), bounded(to.bl, span), bounded(to.br, span)};
     legs_t from = cur;
     int steps = duration_ms > 0 ? (duration_ms + 19) / 20 : 1;
@@ -57,17 +114,23 @@ static void interpolate(legs_t to, int duration_ms, int span)
         if (steps < minimum) steps = minimum;
     }
     for (int i = 1; i <= steps; ++i) {
+        if (!servo_motion_checkpoint()) return;
         float t = (float)i / steps;
         float e = t * t * (3.0f - 2.0f * t);
-        cur = (legs_t){from.fl + (int)(delta[0] * e), from.fr + (int)(delta[1] * e),
-                       from.bl + (int)(delta[2] * e), from.br + (int)(delta[3] * e)};
+        cur = (legs_t){from.fl + (int)(delta[0] * e), from.fr + (int)(delta[1] * e), from.bl + (int)(delta[2] * e), from.br + (int)(delta[3] * e)};
         write_angle(SERVO_FL_CH, cur.fl, SERVO_FULL_SPAN);
         write_angle(SERVO_FR_CH, 180 - cur.fr, SERVO_FULL_SPAN);
         write_angle(SERVO_BL_CH, 180 - cur.bl, SERVO_FULL_SPAN);
         write_angle(SERVO_BR_CH, cur.br, SERVO_FULL_SPAN);
-        // Never issue a burst of missed frames after a scheduler delay.
         delay_ms(20);
     }
+}
+
+void servo_motion_recover(void)
+{
+    recovering = true;
+    interpolate((legs_t){90, 90, 90, 90}, 1000, SERVO_FULL_SPAN);
+    recovering = false;
 }
 
 static void ease_to(legs_t to, int ms)
@@ -75,23 +138,17 @@ static void ease_to(legs_t to, int ms)
     interpolate(to, ms, SERVO_NORMAL_SPAN);
 }
 
-// Additional range for floor poses.
 static void floor_to(legs_t to, int ms)
 {
     interpolate(to, ms, FLOOR_FOLD);
 }
 
-// Start from the last commanded angles.
 static void reset_to_neutral(void)
 {
     legs_t neutral = {90, 90, 90, 90};
     ease_to(neutral, 500);
     delay_ms(160);
 }
-
-// ---------------------------------------------------------------------------
-// Public API
-// ---------------------------------------------------------------------------
 
 void servo_init(void)
 {
@@ -132,21 +189,16 @@ void servo_all_neutral(void)
     const int pins[] = {SERVO_FL_GPIO, SERVO_BR_GPIO, SERVO_FR_GPIO, SERVO_BL_GPIO};
     for (int i = 0; i < 4; ++i) {
         servo_set_angle(channels[i], SERVO_NEUTRAL);
-        delay_ms(180);
+        vTaskDelay(pdMS_TO_TICKS(180));
         uint32_t duty = ledc_get_duty(LEDC_LOW_SPEED_MODE, channels[i]);
         ESP_LOGI("Jolly", "GPIO%d neutral PWM duty=%u", pins[i], (unsigned)duty);
         ESP_ERROR_CHECK(duty == angle_to_duty(SERVO_NEUTRAL) ? ESP_OK : ESP_FAIL);
     }
     cur = (legs_t){SERVO_NEUTRAL, SERVO_NEUTRAL, SERVO_NEUTRAL, SERVO_NEUTRAL};
-    ESP_LOGI("Jolly", "Neutral hold 90 deg | PWM %u Hz",
-             (unsigned)ledc_get_freq(LEDC_LOW_SPEED_MODE, LEDC_TIMER_0));
+    ESP_LOGI("Jolly", "Neutral hold 90 deg | PWM %u Hz", (unsigned)ledc_get_freq(LEDC_LOW_SPEED_MODE, LEDC_TIMER_0));
 }
 
-// ---------------------------------------------------------------------------
-// Angles in order FL, FR, BL, BR. Mirroring is handled in interpolate().
-// ---------------------------------------------------------------------------
-
-void anim_good_boy(void) // идеал
+void anim_good_boy(void) 
 {
     static const legs_t poses[] = {
         {90, 90, 82,  98},
@@ -172,20 +224,17 @@ bool servo_neutral_pwm(void)
     const ledc_channel_t channels[] = {SERVO_FL_CH, SERVO_FR_CH, SERVO_BL_CH, SERVO_BR_CH};
     for (int i = 0; i < 4; ++i) {
         if (ledc_get_duty(LEDC_LOW_SPEED_MODE, channels[i]) != angle_to_duty(SERVO_NEUTRAL))
-            return false;
+        return false;
     }
     return true;
 }
 
 enum {
-    SIT_FRONT = SERVO_NEUTRAL,
-    SIT_SPAN  = SERVO_EXT_SPAN
+    SIT_FRONT = SERVO_NEUTRAL, SIT_SPAN  = SERVO_EXT_SPAN
 };
 
 _Static_assert(
-    SIT_REAR_DEG >= SERVO_NEUTRAL - SIT_SPAN &&
-    SIT_REAR_DEG <= SERVO_NEUTRAL + SIT_SPAN,
-    "Invalid sitting angle"
+    SIT_REAR_DEG >= SERVO_NEUTRAL - SIT_SPAN && SIT_REAR_DEG <= SERVO_NEUTRAL + SIT_SPAN, "Invalid sitting angle"
 );
 
 static const legs_t seated = {
@@ -245,14 +294,9 @@ void anim_scratch(void)
     enum { LOW = 150, HIGH = 170, SPAN = SERVO_EXT_SPAN };
 
     _Static_assert(
-        LOW >= SERVO_NEUTRAL - SPAN &&
-        LOW < HIGH &&
-        HIGH <= SERVO_NEUTRAL + SPAN,
-        "Scratch range"
+        LOW >= SERVO_NEUTRAL - SPAN && LOW < HIGH && HIGH <= SERVO_NEUTRAL + SPAN, "Scratch range"
     );
-
     sit_start();
-
     interpolate((legs_t){SIT_FRONT, SIT_FRONT, SIT_REAR_DEG, HIGH}, 820, SPAN);
     delay_ms(200);
 
@@ -367,8 +411,6 @@ void anim_cute(void)
     settle();
 }
 
-
-
 void anim_bow(void)
 {
     static const legs_t bow     = {150, 150, 90, 90};
@@ -402,7 +444,7 @@ void anim_stretch(void)
     delay_ms(360);
 }
 
-void anim_walk(void)// идеал 
+void anim_walk(void)
 {
     reset_to_neutral();
 
@@ -422,48 +464,41 @@ void anim_walk(void)// идеал
     settle();
 }
 
-void anim_dance(void)// идеал 
+void anim_dance(void)
 {
     reset_to_neutral();
 
-    // --- Move 1: Swagger — diagonal dip, sets the rhythm ---
-    legs_t swagger_a = {60, 90, 90, 60};
-    legs_t swagger_b = {90, 60, 60, 90};
+    static const legs_t left  = {70, 110, 70, 110};
+    static const legs_t right = {110, 70, 110, 70};
+    static const legs_t forward = {115, 115, 115, 115};
+    static const legs_t backward = {65, 65, 65, 65};
+    static const legs_t neutral = {90, 90, 90, 90};
 
-    for (int i = 0; i < 4; i++)
-    {
-        ease_to(swagger_a, 350);
-        delay_ms(100);
-        ease_to(swagger_b, 350);
-        delay_ms(100);
+    for (int i = 0; i < 3; ++i) {
+        ease_to(left, 600);
+        ease_to(right, 600);
     }
+    ease_to(neutral, 400);
 
-    ease_to((legs_t){90, 90, 90, 90}, 400);
-    delay_ms(200);
+    for (int i = 0; i < 3; ++i) {
+        ease_to(forward, 600);
+        ease_to(backward, 600);
+    }
+    ease_to(neutral, 500);
 
-    // --- Move 2: Forward lean — all legs sweep back, bot tips nose down ---
-    legs_t lean_forward = {110, 110, 110, 110};
-    legs_t lean_back = {70, 70, 70, 70};
-
-    ease_to(lean_forward, 600);
-    delay_ms(300);
-    ease_to(lean_back, 600);
-    delay_ms(300);
-    ease_to(lean_forward, 500);
-    delay_ms(200);
-    ease_to(lean_back, 500);
-    delay_ms(200);
-    ease_to(lean_forward, 400);
-    delay_ms(160);
-    ease_to(lean_back, 400);
-    delay_ms(160);
-
-    ease_to((legs_t){90, 90, 90, 90}, 500);
+    for (int i = 0; i < 3; ++i) {
+        ease_to(left, 400);
+        ease_to(forward, 400);
+        ease_to(right, 400);
+        ease_to(backward, 400);
+    }
+    ease_to(neutral, 500);
     delay_ms(300);
 
     lie_flat();
     delay_ms(800);
-    for (int i = 0; i < 5; i++) {
+
+    for (int i = 0; i < 5; ++i) {
         ease_to((legs_t){122, 132, 48, 58}, 260);
         delay_ms(40);
         ease_to((legs_t){132, 122, 58, 48}, 260);
@@ -501,8 +536,6 @@ void anim_love(void)
     }
     delay_ms(360);
 }
-
-// новые
 
 void anim_angry(void)
 {
@@ -552,7 +585,6 @@ void anim_back(void)
 void anim_pushups(void)
 {
     reset_to_neutral();
-
     static const struct { legs_t pose; int ms; } steps[] = {
         {{170, 170, 90, 90}, 1200},
         {{100, 100, 90, 90}, 400},
@@ -593,9 +625,7 @@ void anim_shake(void)
 void anim_sneak(void)
 {
     reset_to_neutral();
-
     static const legs_t stance = {110, 110, 70, 70};
-
     ease_to(stance, 1000);
     delay_ms(500);
 
@@ -608,7 +638,6 @@ void anim_sneak(void)
         ease_to((legs_t){95, 95, 85, 85}, 600);
         delay_ms(300);
     }
-
     ease_to(stance, 600);
     settle();
 }

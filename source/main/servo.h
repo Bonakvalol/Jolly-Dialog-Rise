@@ -1,5 +1,6 @@
 #pragma once
 #include <stdbool.h>
+#include <stdint.h>
 #include "driver/ledc.h"
 
 // GPIO pins — adjust to your wiring
@@ -40,6 +41,23 @@ void servo_set_angle(ledc_channel_t channel, int degrees);
 void servo_all_neutral(void);
 bool servo_neutral_pwm(void);
 
+typedef enum {
+    MOTION_RUNNING,
+    MOTION_FROZEN,
+    MOTION_STOPPED
+} motion_state_t;
+
+void servo_motion_begin(void);
+void servo_request_stop(void);
+void servo_request_freeze(void);
+void servo_motion_recover(void);
+
+bool servo_motion_stopped(void);
+bool servo_motion_checkpoint(void);
+bool servo_motion_wait(int ms);
+
+uint32_t servo_motion_clock(void);
+
 // Animations
 void anim_good_boy(void);
 void anim_sit_down(void);
@@ -56,8 +74,6 @@ void anim_love(void);
 void anim_cute(void);
 void anim_wake(void);
 void anim_show_scratch(void);
-
-//новые
 void anim_angry(void);
 void anim_back(void);
 void anim_pushups(void);
