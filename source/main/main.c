@@ -51,6 +51,7 @@ enum {
     CMD_BYE, CMD_WAVE, CMD_SCRATCH, CMD_SWIM, CMD_BOW, CMD_NAME,
     CMD_SHOW, CMD_NAME_SHOW, CMD_STOP, CMD_DISCO, CMD_LOVE, CMD_CUTE, CMD_WAKE, 
     CMD_ANGRY, CMD_BACK, CMD_PUSHUPS, CMD_SHAKE, CMD_SNEAK, CMD_REPEAT, CMD_SURPRISE, CMD_RELAX, CMD_FREEZE,
+    CMD_DIG, CMD_ROCK, CMD_TURN, CMD_RIPPLE, CMD_LIE_SIDE, CMD_PLAY_DEAD,
     CMD_COUNT,
 };
 
@@ -66,16 +67,16 @@ static atomic_bool pending_show;
 static atomic_bool greeting_motion;
 
 static const command_t commands[CMD_COUNT] = {
-    [CMD_GOOD_BOY] = {"Good boy / Молодец", anim_good_boy}, 
+    [CMD_GOOD_BOY] = {"Good boy / Молодец", anim_good_boy}, //1
     [CMD_SIT_DOWN] = {"Sit down / Сидеть", anim_sit_down}, 
-    [CMD_LIE_DOWN] = {"Lie down / Лежать", anim_lie_down}, 
+    [CMD_LIE_DOWN] = {"Lie down / Лежать", anim_lie_down},
     [CMD_STRETCH] = {"Stretch / Потянись", anim_stretch}, 
     [CMD_WALK] = {"Come here / Ко мне", anim_walk}, 
     [CMD_DANCE] = {"Dance / Танцуй", anim_dance}, 
     [CMD_BYE] = {"Bye Jolly / Пока", NULL}, 
     [CMD_WAVE] = {"Wave / Лапу", anim_wave}, 
     [CMD_SCRATCH] = {"Scratch / Почешись", anim_scratch}, 
-    [CMD_SWIM] = {"Swim / Плыви", anim_swim}, 
+    [CMD_SWIM] = {"Swim / Плыви", anim_swim}, //10
     [CMD_BOW] = {"Bow / Поклон", anim_bow},  
     [CMD_SHOW] = {"Show time / Покажи, что умеешь", run_show}, 
     [CMD_NAME_SHOW] = {"Джолик, покажи, что умеешь", NULL}, 
@@ -85,14 +86,20 @@ static const command_t commands[CMD_COUNT] = {
     [CMD_CUTE] = {"Cute Jolly / Милый Джоулик", anim_cute},
     [CMD_LOVE] = {"I love you / Люблю тебя", anim_love}, 
     [CMD_WAKE] = {"Wake / Пробуждение", anim_wake}, 
-    [CMD_ANGRY] = {"Angry / Злись", anim_angry},
+    [CMD_ANGRY] = {"Angry / Злись", anim_angry}, //20
     [CMD_BACK] = {"Go back / Назад", anim_back},
     [CMD_PUSHUPS] = {"Push-ups / Отжимайся", anim_pushups}, 
     [CMD_SHAKE] = {"Shake / Отряхнись", anim_shake},
     [CMD_SNEAK] = {"Sneak / Подкрадись", anim_sneak},
     [CMD_REPEAT] = {"Repeat / Повтори", NULL},
     [CMD_SURPRISE] = {"Surprise me / Удиви меня", NULL},
-    [CMD_RELAX] = {"Relax / Отдыхай", NULL},
+    [CMD_RELAX] = {"Relax / Отдыхай", NULL}, 
+    [CMD_DIG] = {"Dig / Копай", anim_dig}, 
+    [CMD_ROCK] = {"Rock / Качайся", anim_rock}, 
+    [CMD_TURN] = {"Turn / Повернись", anim_turn}, // 30
+    [CMD_RIPPLE] = {"Ripple / Волна", anim_ripple}, 
+    [CMD_LIE_SIDE] = {"Lie on your side / Ляг на бок", anim_lie_side}, 
+    [CMD_PLAY_DEAD] = {"Play dead / Умри", anim_play_dead}, // 33
 };
 
 static const struct { int id; const char *sounds; } vocabulary[] = {
@@ -118,11 +125,18 @@ static const struct { int id; const char *sounds; } vocabulary[] = {
     {CMD_ANGRY, "aNGRm"}, {CMD_ANGRY, "ZLgS"}, {CMD_ANGRY, "ZLmS"}, {CMD_ANGRY, "ZLgSmS"}, // Angry / Злись
     {CMD_BACK, "Gb BaK"}, {CMD_BACK, "NnZnD"}, {CMD_BACK, "NcZnT"}, // Go back / Назад
     {CMD_PUSHUPS, "PoS cPS"}, {CMD_PUSHUPS, "cTqgMnYSn"}, {CMD_PUSHUPS, "cTqmMnYSn"}, {CMD_PUSHUPS, "cTqgMcYSn"}, {CMD_PUSHUPS, "cTqgMnYSc"}, // Push-ups / Отжимайся
-    {CMD_SHAKE, "sdK"}, {CMD_SHAKE, "cTRgXNmS"}, {CMD_SHAKE, "cTRmXNmS"}, // Shake / Отряхнись
+    {CMD_SHAKE, "sdK"}, {CMD_SHAKE, "cTRgXNmS"}, {CMD_SHAKE, "cTRnXNmS"}, {CMD_SHAKE, "cTRgsNmS"}, {CMD_SHAKE, "cTRnsNmS"}, {CMD_SHAKE, "aTRgXNmS"}, // Shake / Отряхнись
     {CMD_SNEAK, "SNmK"}, {CMD_SNEAK, "SNgK"}, {CMD_SNEAK, "PcTKRnDmS"}, {CMD_SNEAK, "PcTKRcDgS"}, // Sneak / Подкрадись
     {CMD_REPEAT, "RgPmT"}, {CMD_REPEAT, "RmPmT"}, {CMD_REPEAT, "PcFTcRm"}, {CMD_REPEAT, "PcVTcRm"}, // Repeat / Повтори
     {CMD_SURPRISE, "ScRPriZ Mm"}, {CMD_SURPRISE, "ScRPriZ Me"}, {CMD_SURPRISE, "oDgVm MgNn"}, {CMD_SURPRISE, "oDmVm MmNn"}, // Surprise me / Удиви меня
-    {CMD_RELAX, "RmLaKS"}, {CMD_RELAX, "RgLaKS"}, {CMD_RELAX, "cTDgXi"}, {CMD_RELAX, "cTDmXi"}, // Relax / Отдыхай
+    {CMD_RELAX, "RmLaKS"}, {CMD_RELAX, "RgLaKS"}, {CMD_RELAX, "cTDgXi"}, {CMD_RELAX, "cTDmXi"}, {CMD_RELAX, "cTDgXnY"}, {CMD_RELAX, "cTDmXnY"}, {CMD_RELAX, "aTDgXnY"}, // Relax / Отдыхай, // Relax / Отдыхай
+    {CMD_DIG, "DgG"}, {CMD_DIG, "DmG"}, {CMD_DIG, "KcPi"}, {CMD_DIG, "KnPi"}, {CMD_DIG, "KbPnY"}, {CMD_DIG, "KcPni"}, // Dig / Копай
+    {CMD_ROCK, "RnK"}, {CMD_ROCK, "RbK"}, {CMD_ROCK, "KcpaYSn"}, {CMD_ROCK, "KnpaiSn"}, {CMD_ROCK, "KcpaiSc"}, {CMD_ROCK, "KbpaiSn"}, {CMD_ROCK, "KcpaYSa"}, // Rock / Качайся
+    {CMD_TURN, "TcRN"}, {CMD_TURN, "TfRN"}, {CMD_TURN, "PcVfRNmS"}, {CMD_TURN, "PcVmRNmS"}, {CMD_TURN, "PaVfRNmS"}, {CMD_TURN, "PcVeRNmS"}, // Turn / Повернись
+    {CMD_RIPPLE, "RgPL"}, {CMD_RIPPLE, "RmPL"}, {CMD_RIPPLE, "VcLNn"}, {CMD_RIPPLE, "VbLNn"}, {CMD_RIPPLE, "VcLNa"}, // Ripple / Волна
+    {CMD_LIE_SIDE, "Li nN YcR SiD"}, {CMD_LIE_SIDE, "Li nN YbR SiD"}, {CMD_LIE_SIDE, "Lna Nn BnK"}, {CMD_LIE_SIDE, "Lga Nc BbK"}, // Lie on your side / Ляг на бок
+    {CMD_PLAY_DEAD, "PLd DfD"}, {CMD_PLAY_DEAD, "PLd DgD"}, {CMD_PLAY_DEAD, "oMRm"}, {CMD_PLAY_DEAD, "oMRg"}, {CMD_PLAY_DEAD, "uMRm"}, // Play dead / Умри
+
 };
 
 #define SHOW_LENGTH 4
@@ -716,6 +730,12 @@ static const struct {
     {"repeat",   CMD_REPEAT},
     {"surprise", CMD_SURPRISE},
     {"relax",    CMD_RELAX},
+    {"dig", CMD_DIG},
+    {"rock", CMD_ROCK},
+    {"turn", CMD_TURN},
+    {"ripple", CMD_RIPPLE},
+    {"side", CMD_LIE_SIDE},
+    {"dead", CMD_PLAY_DEAD},
 };
 
 static void serial_execute(const char *cmd)

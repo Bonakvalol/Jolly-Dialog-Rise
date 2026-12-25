@@ -294,10 +294,14 @@ void anim_scratch(void)
     enum { LOW = 150, HIGH = 170, SPAN = SERVO_EXT_SPAN };
 
     _Static_assert(
-        LOW >= SERVO_NEUTRAL - SPAN && LOW < HIGH && HIGH <= SERVO_NEUTRAL + SPAN, "Scratch range"
+        LOW >= SERVO_NEUTRAL - SPAN && LOW < HIGH && HIGH <= SERVO_NEUTRAL + SPAN,
+        "Scratch range"
     );
-    sit_start();
-    interpolate((legs_t){SIT_FRONT, SIT_FRONT, SIT_REAR_DEG, HIGH}, 820, SPAN);
+
+    interpolate((legs_t){90, 90, 90, 90}, 600, SPAN);
+    interpolate((legs_t){SIT_FRONT, SIT_FRONT, 30, LOW}, 700, SPAN);
+    interpolate((legs_t){SIT_FRONT, SIT_FRONT, SIT_REAR_DEG, HIGH}, 840, SPAN);
+    delay_ms(400);
     delay_ms(200);
 
     for (int i = 0; i < 5; ++i) {
@@ -640,4 +644,122 @@ void anim_sneak(void)
     }
     ease_to(stance, 600);
     settle();
+}
+
+void anim_dig(void)
+{
+    enum { FRONT = 150, BACK = 60, SPAN = SERVO_EXT_SPAN };
+    const legs_t neutral = {90, 90, 90, 90};
+    const legs_t stance = {120, 120, 90, 90};
+    interpolate(neutral, 500, SPAN);
+    interpolate(stance, 700, SPAN);
+    delay_ms(300);
+
+    for (int i = 0; i < 6; ++i) {
+        interpolate((legs_t){FRONT, 120, 90, 90}, 300, SPAN);
+        interpolate((legs_t){BACK, 120, 90, 90}, 200, SPAN);
+        interpolate((legs_t){120, FRONT, 90, 90}, 300, SPAN);
+        interpolate((legs_t){120, BACK, 90, 90}, 200, SPAN);
+    }
+    interpolate(stance, 400, SPAN);
+    interpolate(neutral, 800, SPAN);
+    delay_ms(360);
+}
+
+void anim_rock(void)
+{
+    const legs_t neutral = {90, 90, 90, 90};
+    const int angles[] = {105, 75, 120, 60, 105, 90};
+
+    ease_to(neutral, 500);
+
+    for (size_t i = 0; i < sizeof(angles) / sizeof(angles[0]); ++i) {
+        const int angle = angles[i];
+        ease_to((legs_t){90, angle, 90, angle}, 500);
+    }
+
+    for (size_t i = 0; i < sizeof(angles) / sizeof(angles[0]); ++i) {
+        const int angle = angles[i];
+        ease_to((legs_t){angle, 90, angle, 90}, 500);
+    }
+
+    ease_to(neutral, 600);
+    delay_ms(360);
+}
+
+void anim_turn(void)
+{
+    const legs_t neutral = {90, 90, 90, 90};
+
+    ease_to(neutral, 500);
+
+    for (int i = 0; i < 6; ++i) {
+        ease_to((legs_t){118, 90, 118, 90}, 400);
+        ease_to((legs_t){62, 90, 62, 90}, 400);
+        ease_to(neutral, 300);
+
+        ease_to((legs_t){90, 62, 90, 62}, 400);
+        ease_to((legs_t){90, 118, 90, 118}, 400);
+        ease_to(neutral, 300);
+    }
+
+    delay_ms(360);
+}
+
+void anim_ripple(void)
+{
+    const legs_t neutral = {90, 90, 90, 90};
+    const legs_t wave[] = {
+        {120, 105, 90, 90},
+        {105, 120, 90, 90},
+        {90, 105, 90, 120},
+        {90, 90, 105, 120},
+        {90, 90, 120, 105},
+        {105, 90, 120, 90},
+        {120, 90, 105, 90}
+    };
+
+    ease_to(neutral, 500);
+
+    for (int cycle = 0; cycle < 4; ++cycle) {
+        for (size_t i = 0; i < sizeof(wave) / sizeof(wave[0]); ++i)
+            ease_to(wave[i], 250);
+    }
+
+    ease_to(neutral, 600);
+    delay_ms(360);
+}
+
+void anim_lie_side(void)
+{
+    enum { SPAN = SERVO_EXT_SPAN };
+
+    const legs_t neutral = {90, 90, 90, 90};
+    const legs_t prepare = {120, 90, 60, 90};
+    const legs_t side = {170, 90, 10, 90};
+
+    interpolate(neutral, 600, SPAN);
+    interpolate(prepare, 800, SPAN);
+    interpolate(side, 1200, SPAN);
+    delay_ms(2000);
+
+    interpolate(prepare, 1200, SPAN);
+    interpolate(neutral, 1000, SPAN);
+    delay_ms(500);
+}
+
+void anim_play_dead(void)
+{
+    enum { SPAN = SERVO_FULL_SPAN };
+
+    const legs_t neutral = {90, 90, 90, 90};
+    const legs_t flat = {180, 180, 0, 0};
+
+    interpolate(neutral, 500, SPAN);
+    interpolate(flat, 600, SPAN);
+    delay_ms(5000);
+
+    interpolate((legs_t){135, 135, 45, 45}, 1000, SPAN);
+    interpolate(neutral, 1200, SPAN);
+    delay_ms(360);
 }
